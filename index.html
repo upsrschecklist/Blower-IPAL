@@ -4,116 +4,477 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="no-referrer">
-    <title>Pengecekan Blower - RS Hermina Solo</title>
+    <title>Pengecekan Blower IPAL - RS Hermina Solo</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f0fa; margin: 0; padding: 15px; color: #333; }
-        .container { max-width: 750px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 8px 20px rgba(107, 33, 168, 0.08); }
-        .app-header { text-align: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px solid #e9d5ff; }
-        .app-header h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 2.5px; color: #6b21a8; margin: 0 0 5px 0; font-weight: 700; }
-        .app-header h1 { font-size: 24px; color: #4c1d95; margin: 0 0 10px 0; font-weight: 800; }
-        .status-koneksi { display: inline-block; padding: 5px 15px; border-radius: 20px; font-size: 11.5px; font-weight: 600; }
-        .status-connected { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
-        .status-disconnected { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-        .status-bulan-ini { background: #fffbeb; border: 1.5px solid #fcd34d; padding: 15px; border-radius: 10px; margin-bottom: 25px; display: flex; align-items: center; justify-content: space-between; transition: 0.3s; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f0fa; margin: 0; padding: 12px; color: #333; }
+        .container { max-width: 760px; margin: auto; background: white; padding: 20px; border-radius: 14px; box-shadow: 0 8px 24px rgba(107, 33, 168, 0.09); }
+        .app-header { text-align: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid #e9d5ff; }
+        .app-header h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: #6b21a8; margin: 0 0 4px 0; font-weight: 700; }
+        .app-header h1 { font-size: 22px; color: #4c1d95; margin: 0 0 10px 0; font-weight: 800; }
+
+        .header-bar-actions { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .status-koneksi {
+            display: inline-flex; align-items: center; gap: 7px; padding: 6px 15px;
+            border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+            border: 1.5px solid transparent; transition: 0.2s; letter-spacing: 0.2px;
+        }
+        .status-koneksi:hover { transform: translateY(-1px); filter: brightness(1.06); }
+        .status-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+        .status-connected { background: #10323c; color: #5ef2b9; border-color: #1f5c63; }
+        .status-connected .status-dot { background: #22e58b; box-shadow: 0 0 0 3px rgba(34, 229, 139, 0.2); }
+
+        .status-loading { background: #3b2d0a; color: #fcd34d; border-color: #785a14; }
+        .status-loading .status-dot { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2); }
+
+        .status-disconnected { background: #3f1519; color: #fca5a5; border-color: #7f2930; }
+        .status-disconnected .status-dot { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2); }
+
+        .btn-pm-config {
+            display: inline-flex; align-items: center; gap: 5px; padding: 6px 13px;
+            border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+            background: #f3e8ff; color: #6b21a8; border: 1.5px solid #d8b4fe; transition: 0.2s;
+        }
+        .btn-pm-config:hover { background: #e9d5ff; }
+
+        .status-bulan-ini { background: #fffbeb; border: 1.5px solid #fcd34d; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; transition: 0.3s; gap: 10px; }
         .status-bulan-ini.sudah { background: #f0fdf4; border-color: #86efac; color: #166534; }
         .status-bulan-ini.terlewat { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
-        .form-group { margin-bottom: 15px; }
-        label { font-weight: 600; display: block; margin-bottom: 6px; font-size: 13px; color: #4b5563;}
-        input[type="text"], input[type="date"], input[type="time"], input[type="number"], select, textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-size: 14px; font-family: inherit; background-color: #f9fafb; font-weight: 500; color: #4c1d95; }
-        input:focus, select:focus, textarea:focus { outline: none; border-color: #9333ea; box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.1); background-color: #fff;}
-        .row-group { display: flex; gap: 12px; }
+
+        .pm-info-strip {
+            background: #f5f3ff; border: 1px solid #ddd6fe; border-left: 4px solid #7e22ce;
+            padding: 9px 12px; border-radius: 8px; margin-bottom: 14px; font-size: 12px; color: #4c1d95;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+        }
+
+        .edit-mode-banner {
+            display: none; background: #eff6ff; border: 1.5px solid #60a5fa; color: #1e40af;
+            padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; font-size: 12.5px;
+            align-items: center; justify-content: space-between; gap: 8px;
+        }
+        .edit-mode-banner.show { display: flex; }
+        .btn-cancel-edit { background: #ef4444; color: #fff; border: none; border-radius: 6px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+        .form-group { margin-bottom: 12px; }
+        label { font-weight: 600; display: block; margin-bottom: 4px; font-size: 12.5px; color: #4b5563;}
+        input[type="text"], input[type="date"], input[type="time"], input[type="number"], select, textarea {
+            width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px;
+            box-sizing: border-box; font-size: 13.5px; font-family: inherit;
+            background-color: #f9fafb; font-weight: 500; color: #4c1d95;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #9333ea; box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.1); background-color: #fff; }
+        select.is-abnormal { border-color: #ef4444; background-color: #fef2f2; color: #991b1b; font-weight: 700; }
+        .row-group { display: flex; gap: 10px; }
         .row-group > div { flex: 1; }
-        .section-title { font-size: 16px; font-weight: bold; color: #4c1d95; margin: 25px 0 10px 0; border-bottom: 2px solid #6b21a8; padding-bottom: 5px;}
-        .pump-card { background: #faf5ff; padding: 15px; border-radius: 10px; border: 1px solid #e9d5ff; margin-bottom: 15px; }
-        .pump-card h4 { margin: 0 0 12px 0; color: #7e22ce; font-size: 14px; display: flex; align-items: center; gap: 5px;}
-        .param-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .pm-box { grid-column: span 2; background: #f0fdf4; border: 1.5px dashed #22c55e; padding: 12px; border-radius: 8px; margin-top: 5px; }
-        .pm-box label { color: #166534; display: flex; justify-content: space-between; align-items: center;}
-        .pm-box .pm-hint { font-size: 11px; color: #15803d; font-weight: normal; font-style: italic;}
-        .pm-box select { border-color: #86efac; background-color: #fff; color: #166534; font-weight: 500;}
-        .photo-section-box { grid-column: span 2; background: #fff; border: 1.5px dashed #d8b4fe; padding: 12px; border-radius: 8px; margin-top: 5px; text-align: center; }
-        .photo-btns { display: flex; gap: 8px; margin-top: 8px; }
-        .btn-cam, .btn-gal { flex: 1; padding: 8px; font-size: 12px; font-weight: bold; border-radius: 6px; cursor: pointer; border: none; }
+        .section-title { font-size: 15px; font-weight: bold; color: #4c1d95; margin: 20px 0 8px 0; border-bottom: 2px solid #6b21a8; padding-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+
+        .pump-card { background: #faf5ff; padding: 12px 14px; border-radius: 10px; border: 1px solid #e9d5ff; margin-bottom: 12px; }
+        .pump-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .pump-header h4 { margin: 0; color: #7e22ce; font-size: 13.5px; cursor: pointer; flex: 1; }
+        .pump-actions { display: flex; gap: 6px; align-items: center; }
+        .btn-normal { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .btn-normal:hover { background: #bbf7d0; }
+        .btn-toggle { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .pump-body { margin-top: 12px; display: block; }
+        .pump-body.collapsed { display: none; }
+        .alert-badge { font-size: 10.5px; padding: 2px 7px; border-radius: 12px; background: #fee2e2; color: #b91c1c; font-weight: 700; display: none; }
+        .alert-badge.show { display: inline-block; }
+
+        .param-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        @media (max-width: 480px) { .param-grid { grid-template-columns: 1fr; } }
+        .span-full { grid-column: 1 / -1; }
+
+        .field-box { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 10px; transition: 0.2s; }
+        .field-box.due-warning { background: #fef2f2; border: 1.5px solid #ef4444; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.12); }
+        .field-box.due-soon { background: #fffbeb; border: 1.5px solid #f59e0b; }
+        .field-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+        .field-top label { margin-bottom: 0; font-size: 12px; color: #374151; }
+        .cycle-badge { font-size: 10px; font-weight: 700; padding: 1.5px 6px; border-radius: 10px; background: #e0e7ff; color: #3730a3; white-space: nowrap; }
+        .field-box.due-warning .cycle-badge { background: #fee2e2; color: #b91c1c; }
+        .field-box.due-soon .cycle-badge { background: #fef3c7; color: #b45309; }
+        .pm-last-replace {
+            font-size: 10.2px; color: #475569; margin-top: 5px;
+            padding: 3px 6px; background: #f1f5f9; border-radius: 5px; line-height: 1.3;
+        }
+        .pm-warning-text { font-size: 10.5px; margin-top: 4px; line-height: 1.3; font-weight: 600; display: none; }
+        .field-box.due-warning .pm-warning-text { display: block; color: #b91c1c; }
+        .field-box.due-soon .pm-warning-text { display: block; color: #b45309; }
+
+        .photo-section-box { grid-column: 1 / -1; background: #fff; border: 1.5px dashed #d8b4fe; padding: 10px 12px; border-radius: 8px; margin-top: 2px; text-align: center; }
+        .photo-btns { display: flex; gap: 8px; margin-top: 6px; }
+        .btn-cam, .btn-gal { flex: 1; padding: 7px; font-size: 12px; font-weight: bold; border-radius: 6px; cursor: pointer; border: none; }
         .btn-cam { background: #6b21a8; color: white; }
         .btn-gal { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
-        
-        .preview-container { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-        .preview-item { position: relative; width: 70px; height: 70px; border-radius: 6px; overflow: hidden; border: 1px solid #d8b4fe; background: #f3e8ff;}
+        .preview-container { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .preview-item { position: relative; width: 64px; height: 64px; border-radius: 6px; overflow: hidden; border: 1px solid #d8b4fe; background: #f3e8ff; }
         .preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .btn-del-foto { position: absolute; top: 2px; right: 2px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; font-weight: bold;}
-        
-        .btn-submit { width: 100%; padding: 14px; background: #7e22ce; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; margin-top: 25px; }
-        .action-box { background: #fdf2f8; padding: 15px; border-radius: 8px; border: 1px solid #fbcfe8; margin-top: 35px; text-align: center;}
-        .btn-pdf { width: 100%; padding: 12px; background: #9d174d; color: white; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: bold; margin-top: 10px; }
-        
-        /* DESAIN KARTU RIWAYAT */
-        .tracker-container { background: #faf5ff; padding: 20px; border-radius: 10px; border: 2px solid #d8b4fe; margin-top: 35px; }
-        .card-riwayat { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
-        .card-riwayat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; }
-        .card-riwayat-title { color: #0f766e; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
-        .badge-tuntas { background: #10b981; color: white; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; }
-        .badge-belum { background: #f1f5f9; color: #64748b; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; }
-        .section-riwayat { margin-bottom: 12px; }
-        .section-riwayat-title { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
-        .dot-blue { width: 12px; height: 12px; background: #3b82f6; border-radius: 50%; }
-        .dot-orange { width: 12px; height: 12px; background: #f59e0b; border-radius: 50%; }
-        .section-riwayat-box { background: #f8fafc; border-radius: 6px; padding: 10px 12px; font-size: 12.5px; color: #475569; line-height: 1.5; }
-        .text-kendala { color: #ef4444; margin-top: 4px; font-size: 12px; }
-        .foto-title { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
-        .log-photos { display: flex; gap: 8px; flex-wrap: wrap; }
-        .log-photo-thumb { width: 70px; height: 70px; border-radius: 6px; border: 1px solid #cbd5e1; object-fit: cover; cursor: pointer; transition: 0.2s; background-color: #f1f5f9; }
-        .log-photo-thumb:hover { transform: scale(1.05); border-color: #94a3b8; }
-        
+        .btn-del-foto { position: absolute; top: 2px; right: 2px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; font-weight: bold; }
+
+        .btn-submit { width: 100%; padding: 14px; background: #7e22ce; color: white; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: bold; margin-top: 16px; transition: 0.2s; }
+        .btn-submit:hover { background: #6b21a8; }
+        .btn-submit:disabled { background: #a855f7; cursor: not-allowed; opacity: 0.75; }
+
+        /* REKAP 1 TAHUN */
+        .yearly-tracker-box { background: #ffffff; border: 2px solid #d8b4fe; border-radius: 12px; padding: 16px; margin-top: 22px; box-shadow: 0 4px 12px rgba(107, 33, 168, 0.06); }
+        .yearly-tracker-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid #f3e8ff; padding-bottom: 10px; margin-bottom: 10px; }
+        .yearly-tracker-title { font-size: 14.5px; font-weight: 800; color: #4c1d95; margin: 0; }
+        .yearly-summary-pill { background: #f3e8ff; color: #6b21a8; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+        .yearly-helper-note { font-size: 11.5px; color: #64748b; margin-bottom: 12px; line-height: 1.4; }
+        .month-grid-12 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        @media (max-width: 520px) { .month-grid-12 { grid-template-columns: repeat(3, 1fr); } }
+        .month-tile { border-radius: 8px; padding: 9px 6px; text-align: center; cursor: pointer; transition: 0.15s; border: 1.5px solid #e2e8f0; background: #f8fafc; user-select: none; }
+        .month-tile:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08); }
+        .month-tile.done { background: #f0fdf4; border-color: #86efac; color: #166534; }
+        .month-tile.partial { background: #ecfeff; border-color: #67e8f9; color: #155e75; }
+        .month-tile.missed { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+        .month-tile.pending { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+        .month-tile.active-selected { outline: 2.5px solid #7e22ce; outline-offset: 1px; }
+        .month-tile-name { font-size: 12.5px; font-weight: 800; margin-bottom: 3px; }
+        .month-tile-status { font-size: 10.5px; font-weight: 700; }
+        .month-tile-sub { font-size: 9.5px; margin-top: 2px; opacity: 0.85; }
+        .unfilled-alert-banner { display: none; margin-top: 12px; background: #fef2f2; border: 1.5px solid #ef4444; color: #991b1b; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; }
+        .unfilled-alert-banner.show { display: block; }
+        .btn-go-fill { display: inline-block; margin-top: 7px; background: #dc2626; color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+
+        /* DETAIL RIWAYAT BERSTRUKTUR TABEL */
+        .tracker-container { background: #faf5ff; padding: 18px; border-radius: 12px; border: 2px solid #d8b4fe; margin-top: 22px; }
+        .detail-header-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid #e9d5ff; padding-bottom: 10px; margin-bottom: 14px; }
+        .detail-header-title { color: #4c1d95; margin: 0; font-size: 15.5px; font-weight: 800; }
+        .detail-header-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+        .btn-edit-month { background: #0284c7; color: #fff; border: none; border-radius: 8px; padding: 8px 13px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .btn-edit-month:hover { background: #0369a1; }
+        .btn-print-ba { background: #6b21a8; color: #ffffff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-print-ba:hover { background: #581c87; }
+
+        .card-riwayat { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(76,29,149,0.05); }
+        .card-riwayat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; gap: 8px; }
+        .card-riwayat-title { color: #4c1d95; font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+        .card-riwayat-meta { font-size: 11px; color: #64748b; margin-top: 2px; font-weight: 500; }
+        .badge-tuntas { background: #10b981; color: white; padding: 3px 11px; border-radius: 20px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+        .badge-catatan { background: #f59e0b; color: white; padding: 3px 11px; border-radius: 20px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+        .badge-urgent { background: #ef4444; color: white; padding: 3px 11px; border-radius: 20px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+        .badge-belum { background: #f1f5f9; color: #64748b; padding: 3px 11px; border-radius: 20px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+
+        .riwayat-table { width: 100%; border-collapse: collapse; border-radius: 8px; overflow: hidden; font-size: 12.2px; margin-bottom: 10px; }
+        .riwayat-table thead tr { background: #581c87; color: #ffffff; }
+        .riwayat-table th { text-align: left; padding: 8px 10px; font-weight: 700; font-size: 12px; }
+        .riwayat-table td { padding: 7.5px 10px; border-bottom: 1px solid #ede9fe; color: #334155; vertical-align: middle; }
+        .riwayat-table tbody tr:nth-child(even) { background: #faf5ff; }
+        .riwayat-table td.item-col { font-weight: 700; color: #1e293b; width: 34%; }
+        .riwayat-table td.acuan-col { color: #64748b; width: 36%; }
+        .riwayat-table td.hasil-col { font-weight: 700; color: #166534; width: 30%; }
+        .riwayat-table td.hasil-col.bad { color: #b91c1c; }
+
+        .riwayat-status-box {
+            background: #ecfdf5; border: 1.2px solid #a7f3d0; border-left: 4px solid #10b981;
+            border-radius: 8px; padding: 9px 12px; font-size: 12px; color: #065f46;
+            line-height: 1.45; margin-bottom: 10px;
+        }
+        .riwayat-status-box.has-note {
+            background: #fff7ed; border-color: #fdba74; border-left-color: #f97316; color: #9a3412;
+        }
+        .riwayat-status-box.warn {
+            background: #fffbeb; border-color: #fde68a; border-left-color: #f59e0b; color: #92400e;
+        }
+        .riwayat-status-box.urgent {
+            background: #fef2f2; border-color: #fca5a5; border-left-color: #ef4444; color: #991b1b;
+        }
+        .status-note-line {
+            margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(0,0,0,0.18);
+            font-size: 12.2px;
+        }
+
+        .riwayat-photo-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+        .riwayat-photo-card {
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px;
+            display: flex; flex-direction: column; gap: 6px; width: 132px; box-sizing: border-box;
+        }
+        .riwayat-photo-card img { width: 100%; height: 112px; object-fit: cover; border-radius: 6px; display: block; background: #f1f5f9; }
+        .photo-card-btns { display: flex; gap: 4px; }
+        .btn-view-photo {
+            flex: 1; text-align: center; text-decoration: none; font-size: 10.5px; font-weight: 700;
+            padding: 5px 4px; border-radius: 6px; background: #f8fafc; color: #334155; border: 1px solid #cbd5e1;
+        }
+        .btn-dl-photo {
+            flex: 1; text-align: center; text-decoration: none; font-size: 10.5px; font-weight: 700;
+            padding: 5px 4px; border-radius: 6px; background: #6b21a8; color: #fff; border: 1px solid #6b21a8;
+        }
+
+        /* MODAL OVERLAY */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+            z-index: 9999; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: #fff; border-radius: 16px; max-width: 460px; width: 100%;
+            padding: 18px 20px; box-shadow: 0 22px 44px rgba(0,0,0,0.22);
+            border: 1.5px solid #e2e8f0; max-height: 92vh; overflow-y: auto;
+        }
+        .modal-box.modal-integrasi { max-width: 540px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #e5e7eb; }
+        .modal-header h3 { margin: 0; font-size: 16px; font-weight: 800; color: #0f172a; }
+        .btn-close-modal { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .btn-close-modal:hover { background: #f8fafc; }
+
+        .int-status-banner { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-bottom: 12px; border: 1px solid transparent; }
+        .int-status-banner.ok { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+        .int-status-banner.ok .status-dot { background: #10b981; }
+        .int-status-banner.loading { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+        .int-status-banner.loading .status-dot { background: #f59e0b; }
+        .int-status-banner.err { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+        .int-status-banner.err .status-dot { background: #ef4444; }
+
+        .int-info-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; font-size: 12.5px; color: #334155; line-height: 1.5; margin-bottom: 14px; }
+        .int-info-card strong { color: #0f172a; display: block; margin-bottom: 4px; }
+        .int-info-card ul { margin: 0; padding-left: 16px; }
+        .int-url-input { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 12.5px; color: #0f172a; background: #fff; font-family: inherit; box-sizing: border-box; margin-bottom: 12px; }
+        .int-btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+        @media (max-width: 480px) { .int-btn-grid { grid-template-columns: 1fr; } }
+        .btn-int-primary { background: #dc2626; color: #fff; border: none; border-radius: 10px; padding: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; line-height: 1.25; }
+        .btn-int-secondary { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; line-height: 1.25; }
+        .int-code-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+        .int-code-header span { font-size: 12.5px; font-weight: 700; color: #0f172a; }
+        .int-code-actions { display: flex; gap: 6px; }
+        .btn-code-action { background: #fff; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+        .btn-code-reset { color: #dc2626; border-color: #fecaca; }
+        .int-code-textarea { width: 100%; height: 220px; background: #0f172a; color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; line-height: 1.5; padding: 12px; border-radius: 10px; border: 1px solid #334155; box-sizing: border-box; resize: vertical; }
+
+        .modal-note { font-size: 11.5px; color: #64748b; background: #f8fafc; border-left: 3px solid #7e22ce; padding: 8px 10px; border-radius: 6px; margin-bottom: 12px; line-height: 1.4; }
+        .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+        .btn-save-modal { background: #7e22ce; color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .btn-secondary-modal { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+
         #printArea { display: none; }
 
         @media print {
-            body { background: white; padding: 0; margin: 0; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .container { display: none !important; }
-            #printArea { display: block !important; width: 100%; }
-            
-            @page { size: A4 landscape; margin: 10mm; } 
-            
-            .pdf-title { text-align: center; font-family: Arial, sans-serif; font-size: 15px; font-weight: bold; margin-bottom: 2px; text-transform: uppercase; color: #000; }
-            .pdf-subtitle { text-align: center; font-family: Arial, sans-serif; font-size: 11px; font-weight: bold; margin-bottom: 12px; color: #000; }
-            
-            .tbl-print { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11px; margin-bottom: 20px; table-layout: auto; page-break-inside: avoid; break-inside: avoid; }
-            tr { page-break-inside: avoid; break-inside: avoid; }
-            .tbl-print th, .tbl-print td { border: 1px solid #000; padding: 4px 3px; text-align: center; vertical-align: middle; word-wrap: break-word; color: #000; }
-            .th-main { font-size: 12px; font-weight: bold; padding: 5px; text-transform: uppercase; background-color: transparent; }
-            .th-sub { font-size: 10px; font-weight: bold; padding: 4px; background-color: transparent; }
-            .th-group { font-weight: bold; font-size: 11px; background-color: transparent; }
-            .td-check { font-weight: bold; font-size: 12px; }
-            .td-pump-name { font-weight: bold; writing-mode: vertical-rl; transform: rotate(180deg); width: 25px; padding: 0px; background-color: transparent; }
-            
-            .lampiran-page { page-break-before: always; break-before: page; padding-top: 5mm; font-family: Arial, sans-serif; }
-            
-            .two-col-layout { display: flex; flex-direction: row; justify-content: space-between; align-items: flex-start; margin-top: 15px; width: 100%; gap: 15px; }
-            .col-half { width: 49%; display: flex; flex-direction: column; }
-            
-            .main-group-title { font-size: 14px; font-weight: bold; text-align: center; padding: 8px; border-radius: 4px; margin-bottom: 8px; text-transform: uppercase; border: 1px solid #333; }
-            .bg-baru { background-color: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
-            .bg-lama { background-color: #fef08a; color: #854d0e; border-color: #fde047; }
-            
-            .month-section { margin-bottom: 6px; page-break-inside: avoid; break-inside: avoid; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; background-color: #f8fafc; }
-            .month-title { font-size: 10px; font-weight: bold; color: #0f172a; margin-bottom: 4px; border-bottom: 1px solid #e2e8f0; padding-bottom: 2px; text-transform: uppercase; text-align: left; }
-            
-            /* --- PENGATURAN 10 FOTO SEJAJAR PER KOLOM / 20 FOTO PER BARIS --- */
-            .grid-lampiran-small { display: flex; flex-wrap: wrap; gap: 1%; justify-content: flex-start; }
-            .item-lampiran-small { width: 9%; border: 1px solid #94a3b8; padding: 1px; box-sizing: border-box; text-align: center; background-color: #fff; border-radius: 2px; }
-            .item-lampiran-small h4 { margin: 0 0 1px 0; font-size: 5px; background-color: #e2e8f0; padding: 1px; border-bottom: 1px solid #cbd5e1; font-weight: bold; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .item-lampiran-small img { width: 100%; height: 35px; object-fit: contain; display: block; margin: 0 auto; background-color: #f1f5f9; }
-            .item-lampiran-small a { text-decoration: none; color: inherit; }
-            .no-photo-msg { color: #64748b; font-style: italic; font-size: 11px; padding: 10px; text-align: center; border: 1px dashed #cbd5e1; background: #f8fafc; border-radius: 4px;}
+            body {
+                background: #fff;
+                padding: 0;
+                margin: 0;
+                color: #334155;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .container, .modal-overlay { display: none !important; }
+            #printArea {
+                display: block !important;
+                width: 100%;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                color: #334155;
+            }
+            @page { size: A4 portrait; margin: 5mm; }
+
+            /* Memaksa layout mengisi FULL 1 halaman A4 potret */
+            .pdf-riwayat-page {
+                width: 100%;
+                height: 286mm; /* Tinggi A4 (297mm) dikurangi margin atas-bawah */
+                box-sizing: border-box;
+                background: #ffffff;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 6px;
+            }
+
+            .pdf-kop-center {
+                text-align: center;
+                background: #faf5ff;
+                border: 1.5px solid #c4b5fd;
+                border-bottom: 3px solid #581c87;
+                border-radius: 8px;
+                padding: 8px 12px;
+                flex-shrink: 0;
+            }
+            .pdf-kop-instansi { font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: #6b21a8; }
+            .pdf-kop-judul { font-size: 15px; font-weight: 800; text-transform: uppercase; color: #3b0764; margin: 2px 0; letter-spacing: 0.5px; }
+            .pdf-kop-sub { font-size: 8.5px; font-weight: 600; color: #475569; }
+
+            .pdf-meta-bar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background: #f8fafc;
+                border: 1px solid #cbd5e1;
+                border-radius: 7px;
+                padding: 6px 12px;
+                font-size: 8.5px;
+                color: #334155;
+                flex-shrink: 0;
+            }
+
+            /* Setiap grup (A & B) membagi sisa tinggi kertas secara merata */
+            .pdf-group-box {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+            .pdf-group-heading {
+                font-size: 9.5px;
+                font-weight: 800;
+                color: #4c1d95;
+                margin-bottom: 4px;
+                padding-bottom: 3px;
+                border-bottom: 2px solid #d8b4fe;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-shrink: 0;
+            }
+            .pdf-group-badge {
+                font-size: 7.5px;
+                font-weight: 700;
+                background: #f3e8ff;
+                color: #6b21a8;
+                border: 1px solid #d8b4fe;
+                border-radius: 10px;
+                padding: 2px 8px;
+            }
+
+            /* Grid 2 kolom mengisi penuh area grup */
+            .pdf-grid-2 {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+                flex: 1;
+                min-height: 0;
+            }
+
+            /* Isi kartu berurutan dari atas (flex-start), ruang kosong di bawah */
+            .pdf-card-table {
+                border: 1.2px solid #cbd5e1;
+                border-radius: 8px;
+                padding: 9px 10px;
+                background: #fff;
+                page-break-inside: avoid;
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-start;
+                height: 100%;
+                box-sizing: border-box;
+            }
+            .pdf-card-head {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 6px;
+                padding-bottom: 5px;
+                border-bottom: 1.2px solid #e2e8f0;
+                flex-shrink: 0;
+            }
+            .pdf-card-title { font-size: 10px; font-weight: 800; color: #4c1d95; }
+            .pdf-badge-tuntas { background: #10b981; color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 7.2px; font-weight: 700; }
+            .pdf-badge-catatan { background: #f59e0b; color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 7.2px; font-weight: 700; }
+            .pdf-badge-urgent { background: #ef4444; color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 7.2px; font-weight: 700; }
+            .pdf-badge-belum { background: #f1f5f9; color: #64748b; padding: 2px 8px; border-radius: 12px; font-size: 7.2px; font-weight: 700; }
+
+            .pdf-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 8px;
+                margin-bottom: 6px;
+                border-radius: 5px;
+                overflow: hidden;
+            }
+            .pdf-table thead tr { background: #581c87; color: #ffffff; }
+            .pdf-table th { text-align: left; padding: 5px 7px; font-weight: 700; }
+            .pdf-table td { padding: 4.5px 7px; border-bottom: 0.8px solid #ede9fe; vertical-align: middle; }
+            .pdf-table tbody tr:nth-child(even) { background: #faf5ff; }
+            .pdf-table td.item-col { font-weight: 700; color: #1e293b; width: 32%; }
+            .pdf-table td.acuan-col { color: #64748b; width: 39%; }
+            .pdf-table td.hasil-col { font-weight: 700; color: #166534; width: 29%; }
+            .pdf-table td.hasil-col.bad { color: #b91c1c; }
+
+            .pdf-status-box {
+                background: #ecfdf5;
+                border: 1px solid #a7f3d0;
+                border-left: 3.5px solid #10b981;
+                border-radius: 6px;
+                padding: 5.5px 7.5px;
+                font-size: 7.6px;
+                color: #065f46;
+                line-height: 1.35;
+                margin-bottom: 6px;
+            }
+            .pdf-status-box.has-note { background: #fff7ed; border-color: #fdba74; border-left-color: #f97316; color: #9a3412; }
+            .pdf-status-box.warn { background: #fffbeb; border-color: #fde68a; border-left-color: #f59e0b; color: #92400e; }
+            .pdf-status-box.urgent { background: #fef2f2; border-color: #fca5a5; border-left-color: #ef4444; color: #991b1b; }
+            .pdf-note-line { margin-top: 3px; padding-top: 3px; border-top: 0.8px dashed rgba(0,0,0,0.2); }
+
+            /* Label + baris foto langsung menempel di bawah kotak status */
+            .pdf-foto-section {
+                margin-top: 6px;
+            }
+            .pdf-foto-label {
+                font-size: 7.4px;
+                font-weight: 800;
+                color: #4c1d95;
+                margin-bottom: 4px;
+            }
+            .pdf-foto-row {
+                display: flex;
+                gap: 6px;
+                flex-wrap: wrap;
+                align-items: center;
+                padding-top: 2px;
+            }
+            .pdf-foto-thumb {
+                width: 68px;
+                height: 54px;
+                border-radius: 5px;
+                border: 1px solid #cbd5e1;
+                object-fit: cover;
+                display: block;
+                background: #f1f5f9;
+            }
+            .pdf-no-foto {
+                font-size: 7.5px;
+                color: #94a3b8;
+                font-style: italic;
+                margin-top: 6px;
+            }
+
+            .pdf-pm-ketentuan-box {
+                background: #faf5ff;
+                border: 1.2px solid #d8b4fe;
+                border-left: 4px solid #581c87;
+                border-radius: 7px;
+                padding: 7px 10px;
+                flex-shrink: 0;
+            }
+            .pdf-pm-ketentuan-title { font-size: 8.5px; font-weight: 800; color: #4c1d95; margin-bottom: 4px; }
+            .pdf-pm-rules-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+            .pdf-pm-rule-card { background: #fff; border: 0.8px solid #ddd6fe; border-radius: 5px; padding: 5px 7px; font-size: 7.2px; line-height: 1.3; color: #334155; }
+            .pdf-pm-rule-card strong { color: #4c1d95; display: block; font-size: 7.5px; margin-bottom: 1.5px; }
         }
     </style>
 </head>
 <body>
 
-<div class="container">
+<div class="container" id="topFormSection">
     <div class="app-header">
         <h2>RS Hermina Solo - Gedung Lama</h2>
         <h1>Pengecekan Blower Bulanan</h1>
-        <div class="status-koneksi status-disconnected" id="statusInfo">Mengecek koneksi... 🔄</div>
+        <div class="header-bar-actions">
+            <button type="button" class="status-koneksi status-loading" id="statusInfo" onclick="openStatusModal()" title="Klik untuk membuka Integrasi Google Sheets">
+                <span class="status-dot"></span>
+                <span id="statusText">Google Sheets</span>
+            </button>
+            <button type="button" class="btn-pm-config" onclick="openPmConfigModal()">
+                ⚙️ Atur Siklus PM (Saran)
+            </button>
+        </div>
+    </div>
+
+    <div class="pm-info-strip">
+        <div>
+            <b>📌 Catatan Saran Siklus PM:</b>
+            Filter <b id="stripFilter">3 bln</b> • Oli <b id="stripOli">3 bln</b> • Vanbelt <b id="stripBelt">6 bln</b>
+            <span style="color:#64748b;">(Opsional, namun jika kotor/rusak wajib segera diganti)</span>
+        </div>
     </div>
 
     <div class="status-bulan-ini" id="statusBulanBanner">
@@ -124,281 +485,907 @@
         <div id="bannerIcon" style="font-size: 24px;">⏳</div>
     </div>
 
+    <div class="edit-mode-banner" id="editModeBanner">
+        <div>✏️ <b>Mode Edit Data:</b> Anda sedang mengedit data pengecekan bulan <b id="editModeLabel"></b>.</div>
+        <button type="button" class="btn-cancel-edit" onclick="batalModeEdit()">Batal Edit</button>
+    </div>
+
     <form id="formBlower">
         <div class="form-group"><label>Petugas (Teknisi)</label><input type="text" id="petugas" placeholder="Nama Anda..." required></div>
-        <div class="form-group"><label>Tanggal & Jam Input</label><div class="row-group"><input type="date" id="tanggal" required><input type="time" id="jam" required></div></div>
+        <div class="form-group"><label>Tanggal & Jam Input</label><div class="row-group"><input type="date" id="tanggal" onchange="refreshAllPmAlerts()" required><input type="time" id="jam" required></div></div>
 
         <!-- BLOWER BARU -->
-        <div class="section-title">A. BLOWER BARU</div>
+        <div class="section-title">
+            <span>A. BLOWER BARU</span>
+            <button type="button" class="btn-normal" onclick="setGroupNormal(['bb_p1', 'bb_p2'])">⚡ Semua Baru Normal</button>
+        </div>
+
         <div class="pump-card">
-            <h4>🔵 Pompa 1 (Selatan) - Baru</h4>
-            <div class="param-grid">
-                <div><label>Panel</label><select id="bb_p1_panel"><option>Auto</option><option>Manual</option><option>Off</option></select></div>
-                <div><label>Getaran</label><select id="bb_p1_getaran"><option>Normal</option><option>Bising</option></select></div>
-                <div><label>Filter</label><select id="bb_p1_filter"><option>Bersih</option><option>Kotor</option></select></div>
-                <div><label>Oli</label><select id="bb_p1_oli"><option>Cukup</option><option>Kurang</option></select></div>
-                <div><label>Pipa</label><select id="bb_p1_pipa"><option>Aman</option><option>Bocor</option></select></div>
-                <div><label>Kondisi Sekitar</label><select id="bb_p1_bersih"><option>Bersih</option><option>Kotor</option></select></div>
-                <div style="grid-column: span 2;"><label>Pressure (Bar)</label><input type="number" step="0.1" id="bb_p1_press" placeholder="0.0"></div>
-                <div class="pm-box">
-                    <label>⚙️ Tindakan PM <span class="pm-hint">*Oli: 3 Bln | Belt: 6 Bln</span></label>
-                    <select id="bb_p1_pm">
-                        <option value="-">Tidak Ada</option>
-                        <option value="Ganti Oli">✅ GANTI OLI</option>
-                        <option value="Ganti Vanbelt">✅ GANTI VANBELT</option>
-                        <option value="Ganti Filter">✅ GANTI FILTER</option>
-                        <option value="Ganti Oli & Vanbelt">✅ GANTI OLI & VANBELT</option>
-                        <option value="Ganti Oli & Filter">✅ GANTI OLI & FILTER</option>
-                        <option value="Ganti Vanbelt & Filter">✅ GANTI VANBELT & FILTER</option>
-                        <option value="Ganti Semua">✅ GANTI SEMUA (Oli, Belt, Filter)</option>
-                    </select>
+            <div class="pump-header">
+                <h4 onclick="togglePump('bb_p1')">🔵 Pompa 1 (Selatan) - Baru <span class="alert-badge" id="alert_bb_p1">Ada Temuan</span></h4>
+                <div class="pump-actions">
+                    <button type="button" class="btn-normal" onclick="setPumpNormal('bb_p1')">✔ Normal</button>
+                    <button type="button" class="btn-toggle" id="btn_toggle_bb_p1" onclick="togglePump('bb_p1')">Tutup</button>
                 </div>
-                <div class="pump-ket-box" style="grid-column: span 2;"><label>Catatan</label><input type="text" id="bb_p1_ket" placeholder="-"></div>
-                
-                <div class="photo-section-box">
-                    <label style="font-size: 12px; margin-bottom: 4px;">📸 Bukti Foto Pompa 1 Baru (Bisa Lebih Dari 1)</label>
-                    <div class="photo-btns"><button type="button" class="btn-cam" onclick="triggerCam('bb_p1')">📸 Kamera</button><button type="button" class="btn-gal" onclick="triggerGal('bb_p1')">📁 Galeri</button></div>
-                    <input type="file" id="file_bb_p1_cam" accept="image/*" capture="environment" multiple style="display:none" onchange="previewMultiple(this, 'bb_p1')">
-                    <input type="file" id="file_bb_p1_gal" accept="image/*" multiple style="display:none" onchange="previewMultiple(this, 'bb_p1')">
-                    <div class="preview-container" id="prev_bb_p1"></div>
+            </div>
+            <div class="pump-body" id="body_bb_p1">
+                <div class="param-grid">
+                    <div class="field-box"><div class="field-top"><label>1. Panel</label></div><select id="bb_p1_panel" onchange="checkPumpAbnormal('bb_p1')"><option>Auto</option><option>Manual</option><option>Off</option></select></div>
+                    <div class="field-box"><div class="field-top"><label>2. Getaran</label></div><select id="bb_p1_getaran" onchange="checkPumpAbnormal('bb_p1')"><option>Normal</option><option>Bising</option></select></div>
+                    <div class="field-box"><div class="field-top"><label>3. Kondisi Sekitar</label></div><select id="bb_p1_bersih" onchange="checkPumpAbnormal('bb_p1')"><option>Bersih</option><option>Kotor</option></select></div>
+                    <div class="field-box"><div class="field-top"><label>4. Pipa Udara</label></div><select id="bb_p1_pipa" onchange="checkPumpAbnormal('bb_p1')"><option>Aman</option><option>Bermasalah</option></select></div>
+                    <div class="field-box" id="box_bb_p1_filter">
+                        <div class="field-top"><label>5. Filter</label><span class="cycle-badge badge-filter">Saran: 3 Bln</span></div>
+                        <select id="bb_p1_filter" onchange="onFilterOrOliChange('bb_p1', 'filter')"><option>Bersih</option><option>Kotor</option><option>Ganti Baru</option></select>
+                        <div class="pm-last-replace" id="last_bb_p1_filter"></div>
+                        <div class="pm-warning-text" id="warn_bb_p1_filter"></div>
+                    </div>
+                    <div class="field-box" id="box_bb_p1_oli">
+                        <div class="field-top"><label>6. Oli</label><span class="cycle-badge badge-oli">Saran: 3 Bln</span></div>
+                        <select id="bb_p1_oli" onchange="onFilterOrOliChange('bb_p1', 'oli')"><option>Bagus</option><option>Kotor</option><option>Ganti Baru</option></select>
+                        <div class="pm-last-replace" id="last_bb_p1_oli"></div>
+                        <div class="pm-warning-text" id="warn_bb_p1_oli"></div>
+                    </div>
+                    <div class="field-box span-full" id="box_bb_p1_belt">
+                        <div class="field-top"><label>7. Vanbelt</label><span class="cycle-badge badge-belt">Saran: 6 Bln</span></div>
+                        <select id="bb_p1_belt" onchange="onBeltChange('bb_p1')"><option>Bagus</option><option>Rusak</option><option>Ganti Baru</option></select>
+                        <div class="pm-last-replace" id="last_bb_p1_belt"></div>
+                        <div class="pm-warning-text" id="warn_bb_p1_belt"></div>
+                    </div>
+                    <div class="field-box span-full"><div class="field-top"><label>8. Keterangan / Catatan</label></div><input type="text" id="bb_p1_ket" placeholder="Kosongkan jika bagus dan aman"></div>
+                    <div class="photo-section-box">
+                        <label style="font-size: 12px; margin-bottom: 4px;">📸 9. Foto Pompa 1 Baru (Bisa Lebih Dari 1)</label>
+                        <div class="photo-btns"><button type="button" class="btn-cam" onclick="triggerCam('bb_p1')">📸 Kamera</button><button type="button" class="btn-gal" onclick="triggerGal('bb_p1')">📁 Galeri</button></div>
+                        <input type="file" id="file_bb_p1_cam" accept="image/*" capture="environment" multiple style="display:none" onchange="previewMultiple(this, 'bb_p1')">
+                        <input type="file" id="file_bb_p1_gal" accept="image/*" multiple style="display:none" onchange="previewMultiple(this, 'bb_p1')">
+                        <div class="preview-container" id="prev_bb_p1"></div>
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="pump-card">
-            <h4>🔵 Pompa 2 (Utara) - Baru</h4>
-            <div class="param-grid">
-                <div><label>Panel</label><select id="bb_p2_panel"><option>Auto</option><option>Manual</option><option>Off</option></select></div>
-                <div><label>Getaran</label><select id="bb_p2_getaran"><option>Normal</option><option>Bising</option></select></div>
-                <div><label>Filter</label><select id="bb_p2_filter"><option>Bersih</option><option>Kotor</option></select></div>
-                <div><label>Oli</label><select id="bb_p2_oli"><option>Cukup</option><option>Kurang</option></select></div>
-                <div><label>Pipa</label><select id="bb_p2_pipa"><option>Aman</option><option>Bocor</option></select></div>
-                <div><label>Kondisi Sekitar</label><select id="bb_p2_bersih"><option>Bersih</option><option>Kotor</option></select></div>
-                <div style="grid-column: span 2;"><label>Pressure (Bar)</label><input type="number" step="0.1" id="bb_p2_press" placeholder="0.0"></div>
-                <div class="pm-box">
-                    <label>⚙️ Tindakan PM <span class="pm-hint">*Oli: 3 Bln | Belt: 6 Bln</span></label>
-                    <select id="bb_p2_pm">
-                        <option value="-">Tidak Ada</option>
-                        <option value="Ganti Oli">✅ GANTI OLI</option>
-                        <option value="Ganti Vanbelt">✅ GANTI VANBELT</option>
-                        <option value="Ganti Filter">✅ GANTI FILTER</option>
-                        <option value="Ganti Oli & Vanbelt">✅ GANTI OLI & VANBELT</option>
-                        <option value="Ganti Oli & Filter">✅ GANTI OLI & FILTER</option>
-                        <option value="Ganti Vanbelt & Filter">✅ GANTI VANBELT & FILTER</option>
-                        <option value="Ganti Semua">✅ GANTI SEMUA (Oli, Belt, Filter)</option>
-                    </select>
+            <div class="pump-header">
+                <h4 onclick="togglePump('bb_p2')">🔵 Pompa 2 (Utara) - Baru <span class="alert-badge" id="alert_bb_p2">Ada Temuan</span></h4>
+                <div class="pump-actions">
+                    <button type="button" class="btn-normal" onclick="setPumpNormal('bb_p2')">✔ Normal</button>
+                    <button type="button" class="btn-toggle" id="btn_toggle_bb_p2" onclick="togglePump('bb_p2')">Tutup</button>
                 </div>
-                <div class="pump-ket-box" style="grid-column: span 2;"><label>Catatan</label><input type="text" id="bb_p2_ket" placeholder="-"></div>
-                
-                <div class="photo-section-box">
-                    <label style="font-size: 12px; margin-bottom: 4px;">📸 Bukti Foto Pompa 2 Baru (Bisa Lebih Dari 1)</label>
-                    <div class="photo-btns"><button type="button" class="btn-cam" onclick="triggerCam('bb_p2')">📸 Kamera</button><button type="button" class="btn-gal" onclick="triggerGal('bb_p2')">📁 Galeri</button></div>
-                    <input type="file" id="file_bb_p2_cam" accept="image/*" capture="environment" multiple style="display:none" onchange="previewMultiple(this, 'bb_p2')">
-                    <input type="file" id="file_bb_p2_gal" accept="image/*" multiple style="display:none" onchange="previewMultiple(this, 'bb_p2')">
-                    <div class="preview-container" id="prev_bb_p2"></div>
+            </div>
+            <div class="pump-body" id="body_bb_p2">
+                <div class="param-grid">
+                    <div class="field-box"><div class="field-top"><label>1. Panel</label></div><select id="bb_p2_panel" onchange="checkPumpAbnormal('bb_p2')"><option>Auto</option><option>Manual</option><option>Off</option></select></div>
+                    <div class="field-box"><div class="field-top"><label>2. Getaran</label></div><select id="bb_p2_getaran" onchange="checkPumpAbnormal('bb_p2')"><option>Normal</option><option>Bising</option></select></div>
+                    <div class="field-box"><div class="field-top"><label>3. Kondisi Sekitar</label></div><select id="bb_p2_bersih" onchange="checkPumpAbnormal('bb_p2')"><option>Bersih</option><option>Kotor</option></select></div>
+                    <div class="field-box"><div class="field-top"><label>4. Pipa Udara</label></div><select id="bb_p2_pipa" onchange="checkPumpAbnormal('bb_p2')"><option>Aman</option><option>Bermasalah</option></select></div>
+                    <div class="field-box" id="box_bb_p2_filter">
+                        <div class="field-top"><label>5. Filter</label><span class="cycle-badge badge-filter">Saran: 3 Bln</span></div>
+                        <select id="bb_p2_filter" onchange="onFilterOrOliChange('bb_p2', 'filter')"><option>Bersih</option><option>Kotor</option><option>Ganti Baru</option></select>
+                        <div class="pm-last-replace" id="last_bb_p2_filter"></div>
+                        <div class="pm-warning-text" id="warn_bb_p2_filter"></div>
+                    </div>
+                    <div class="field-box" id="box_bb_p2_oli">
+                        <div class="field-top"><label>6. Oli</label><span class="cycle-badge badge-oli">Saran: 3 Bln</span></div>
+                        <select id="bb_p2_oli" onchange="onFilterOrOliChange('bb_p2', 'oli')"><option>Bagus</option><option>Kotor</option><option>Ganti Baru</option></select>
+                        <div class="pm-last-replace" id="last_bb_p2_oli"></div>
+                        <div class="pm-warning-text" id="warn_bb_p2_oli"></div>
+                    </div>
+                    <div class="field-box span-full" id="box_bb_p2_belt">
+                        <div class="field-top"><label>7. Vanbelt</label><span class="cycle-badge badge-belt">Saran: 6 Bln</span></div>
+                        <select id="bb_p2_belt" onchange="onBeltChange('bb_p2')"><option>Bagus</option><option>Rusak</option><option>Ganti Baru</option></select>
+                        <div class="pm-last-replace" id="last_bb_p2_belt"></div>
+                        <div class="pm-warning-text" id="warn_bb_p2_belt"></div>
+                    </div>
+                    <div class="field-box span-full"><div class="field-top"><label>8. Keterangan / Catatan</label></div><input type="text" id="bb_p2_ket" placeholder="Kosongkan jika bagus dan aman"></div>
+                    <div class="photo-section-box">
+                        <label style="font-size: 12px; margin-bottom: 4px;">📸 9. Foto Pompa 2 Baru (Bisa Lebih Dari 1)</label>
+                        <div class="photo-btns"><button type="button" class="btn-cam" onclick="triggerCam('bb_p2')">📸 Kamera</button><button type="button" class="btn-gal" onclick="triggerGal('bb_p2')">📁 Galeri</button></div>
+                        <input type="file" id="file_bb_p2_cam" accept="image/*" capture="environment" multiple style="display:none" onchange="previewMultiple(this, 'bb_p2')">
+                        <input type="file" id="file_bb_p2_gal" accept="image/*" multiple style="display:none" onchange="previewMultiple(this, 'bb_p2')">
+                        <div class="preview-container" id="prev_bb_p2"></div>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- BLOWER LAMA -->
-        <div class="section-title">B. BLOWER LAMA</div>
+        <div class="section-title">
+            <span>B. BLOWER LAMA</span>
+            <button type="button" class="btn-normal" onclick="setGroupNormal(['bl_p1', 'bl_p2'])">⚡ Semua Lama Normal</button>
+        </div>
+
         <div class="pump-card">
-            <h4>🟡 Pompa 1 (Selatan) - Lama</h4>
-            <div class="param-grid">
-                <div><label>Panel</label><select id="bl_p1_panel"><option>Auto</option><option>Manual</option><option>Off</option></select></div>
-                <div><label>Getaran</label><select id="bl_p1_getaran"><option>Normal</option><option>Bising</option></select></div>
-                <div><label>Filter</label><select id="bl_p1_filter"><option>Bersih</option><option>Kotor</option></select></div>
-                <div><label>Oli</label><select id="bl_p1_oli"><option>Cukup</option><option>Kurang</option></select></div>
-                <div><label>Pipa</label><select id="bl_p1_pipa"><option>Aman</option><option>Bocor</option></select></div>
-                <div><label>Kondisi Sekitar</label><select id="bl_p1_bersih"><option>Bersih</option><option>Kotor</option></select></div>
-                <div style="grid-column: span 2;"><label>Pressure (Bar)</label><input type="number" step="0.1" id="bl_p1_press" placeholder="0.0"></div>
-                <div class="pm-box">
-                    <label>⚙️ Tindakan PM <span class="pm-hint">*Oli: 3 Bln | Belt: 6 Bln</span></label>
-                    <select id="bl_p1_pm">
-                        <option value="-">Tidak Ada</option>
-                        <option value="Ganti Oli">✅ GANTI OLI</option>
-                        <option value="Ganti Vanbelt">✅ GANTI VANBELT</option>
-                        <option value="Ganti Filter">✅ GANTI FILTER</option>
-                        <option value="Ganti Oli & Vanbelt">✅ GANTI OLI & VANBELT</option>
-                        <option value="Ganti Oli & Filter">✅ GANTI OLI & FILTER</option>
-                        <option value="Ganti Vanbelt & Filter">✅ GANTI VANBELT & FILTER</option>
-                        <option value="Ganti Semua">✅ GANTI SEMUA (Oli, Belt, Filter)</option>
-                    </select>
+            <div class="pump-header">
+                <h4 onclick="togglePump('bl_p1')">🟡 Pompa 1 (Selatan) - Lama <span class="alert-badge" id="alert_bl_p1">Ada Temuan</span></h4>
+                <div class="pump-actions">
+                    <button type="button" class="btn-normal" onclick="setPumpNormal('bl_p1')">✔ Normal</button>
+                    <button type="button" class="btn-toggle" id="btn_toggle_bl_p1" onclick="togglePump('bl_p1')">Tutup</button>
                 </div>
-                <div class="pump-ket-box" style="grid-column: span 2;"><label>Catatan</label><input type="text" id="bl_p1_ket" placeholder="-"></div>
-                
-                <div class="photo-section-box">
-                    <label style="font-size: 12px; margin-bottom: 4px;">📸 Bukti Foto Pompa 1 Lama (Bisa Lebih Dari 1)</label>
-                    <div class="photo-btns"><button type="button" class="btn-cam" onclick="triggerCam('bl_p1')">📸 Kamera</button><button type="button" class="btn-gal" onclick="triggerGal('bl_p1')">📁 Galeri</button></div>
-                    <input type="file" id="file_bl_p1_cam" accept="image/*" capture="environment" multiple style="display:none" onchange="previewMultiple(this, 'bl_p1')">
-                    <input type="file" id="file_bl_p1_gal" accept="image/*" multiple style="display:none" onchange="previewMultiple(this, 'bl_p1')">
-                    <div class="preview-container" id="prev_bl_p1"></div>
+            </div>
+            <div class="pump-body" id="body_bl_p1">
+                <div class="param-grid">
+                    <div class="field-box"><div class="field-top"><label>1. Panel</label></div><select id="bl_p1_panel" onchange="checkPumpAbnormal('bl_p1')"><option>Auto</option><option>Manual</option><option>Off</option></select></div>
+                    <div class="field-box"><div class="field-top"><label>2. Getaran</label></div><select id="bl_p1_getaran" onchange="checkPumpAbnormal('bl_p1')"><option>Normal</option><option>Bising</option></select></div>
+                    <div class="field-box"><div class="field-top"><label>3. Kondisi Sekitar</label></div><select id="bl_p1_bersih" onchange="checkPumpAbnormal('bl_p1')"><option>Bersih</option><option>Kotor</option></select></div>
+                    <div class="field-box"><div class="field-top"><label>4. Pipa Udara</label></div><select id="bl_p1_pipa" onchange="checkPumpAbnormal('bl_p1')"><option>Aman</option><option>Bermasalah</option></select></div>
+                    <div class="field-box" id="box_bl_p1_filter">
+                        <div class="field-top"><label>5. Filter</label><span class="cycle-badge badge-filter">Saran: 3 Bln</span></div>
+                        <select id="bl_p1_filter" onchange="onFilterOrOliChange('bl_p1', 'filter')"><option>Bersih</option><option>Kotor</option><option>Ganti Baru</option></select>
+                        <div class="pm-last-replace" id="last_bl_p1_filter"></div>
+                        <div class="pm-warning-text" id="warn_bl_p1_filter"></div>
+                    </div>
+                    <div class="field-box" id="box_bl_p1_oli">
+                        <div class="field-top"><label>6. Oli</label><span class="cycle-badge badge-oli">Saran: 3 Bln</span></div>
+                        <select id="bl_p1_oli" onchange="onFilterOrOliChange('bl_p1', 'oli')"><option>Bagus</option><option>Kotor</option><option>Ganti Baru</option></select>
+                        <div class="pm-last-replace" id="last_bl_p1_oli"></div>
+                        <div class="pm-warning-text" id="warn_bl_p1_oli"></div>
+                    </div>
+                    <div class="field-box span-full" id="box_bl_p1_belt">
+                        <div class="field-top"><label>7. Vanbelt</label><span class="cycle-badge badge-belt">Saran: 6 Bln</span></div>
+                        <select id="bl_p1_belt" onchange="onBeltChange('bl_p1')"><option>Bagus</option><option>Rusak</option><option>Ganti Baru</option></select>
+                        <div class="pm-last-replace" id="last_bl_p1_belt"></div>
+                        <div class="pm-warning-text" id="warn_bl_p1_belt"></div>
+                    </div>
+                    <div class="field-box span-full"><div class="field-top"><label>8. Keterangan / Catatan</label></div><input type="text" id="bl_p1_ket" placeholder="Kosongkan jika bagus dan aman"></div>
+                    <div class="photo-section-box">
+                        <label style="font-size: 12px; margin-bottom: 4px;">📸 9. Foto Pompa 1 Lama (Bisa Lebih Dari 1)</label>
+                        <div class="photo-btns"><button type="button" class="btn-cam" onclick="triggerCam('bl_p1')">📸 Kamera</button><button type="button" class="btn-gal" onclick="triggerGal('bl_p1')">📁 Galeri</button></div>
+                        <input type="file" id="file_bl_p1_cam" accept="image/*" capture="environment" multiple style="display:none" onchange="previewMultiple(this, 'bl_p1')">
+                        <input type="file" id="file_bl_p1_gal" accept="image/*" multiple style="display:none" onchange="previewMultiple(this, 'bl_p1')">
+                        <div class="preview-container" id="prev_bl_p1"></div>
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="pump-card">
-            <h4>🟡 Pompa 2 (Utara) - Lama</h4>
-            <div class="param-grid">
-                <div><label>Panel</label><select id="bl_p2_panel"><option>Auto</option><option>Manual</option><option>Off</option></select></div>
-                <div><label>Getaran</label><select id="bl_p2_getaran"><option>Normal</option><option>Bising</option></select></div>
-                <div><label>Filter</label><select id="bl_p2_filter"><option>Bersih</option><option>Kotor</option></select></div>
-                <div><label>Oli</label><select id="bl_p2_oli"><option>Cukup</option><option>Kurang</option></select></div>
-                <div><label>Pipa</label><select id="bl_p2_pipa"><option>Aman</option><option>Bocor</option></select></div>
-                <div><label>Kondisi Sekitar</label><select id="bl_p2_bersih"><option>Bersih</option><option>Kotor</option></select></div>
-                <div style="grid-column: span 2;"><label>Pressure (Bar)</label><input type="number" step="0.1" id="bl_p2_press" placeholder="0.0"></div>
-                <div class="pm-box">
-                    <label>⚙️ Tindakan PM <span class="pm-hint">*Oli: 3 Bln | Belt: 6 Bln</span></label>
-                    <select id="bl_p2_pm">
-                        <option value="-">Tidak Ada</option>
-                        <option value="Ganti Oli">✅ GANTI OLI</option>
-                        <option value="Ganti Vanbelt">✅ GANTI VANBELT</option>
-                        <option value="Ganti Filter">✅ GANTI FILTER</option>
-                        <option value="Ganti Oli & Vanbelt">✅ GANTI OLI & VANBELT</option>
-                        <option value="Ganti Oli & Filter">✅ GANTI OLI & FILTER</option>
-                        <option value="Ganti Vanbelt & Filter">✅ GANTI VANBELT & FILTER</option>
-                        <option value="Ganti Semua">✅ GANTI SEMUA (Oli, Belt, Filter)</option>
-                    </select>
+            <div class="pump-header">
+                <h4 onclick="togglePump('bl_p2')">🟡 Pompa 2 (Utara) - Lama <span class="alert-badge" id="alert_bl_p2">Ada Temuan</span></h4>
+                <div class="pump-actions">
+                    <button type="button" class="btn-normal" onclick="setPumpNormal('bl_p2')">✔ Normal</button>
+                    <button type="button" class="btn-toggle" id="btn_toggle_bl_p2" onclick="togglePump('bl_p2')">Tutup</button>
                 </div>
-                <div class="pump-ket-box" style="grid-column: span 2;"><label>Catatan</label><input type="text" id="bl_p2_ket" placeholder="-"></div>
-                
-                <div class="photo-section-box">
-                    <label style="font-size: 12px; margin-bottom: 4px;">📸 Bukti Foto Pompa 2 Lama (Bisa Lebih Dari 1)</label>
-                    <div class="photo-btns"><button type="button" class="btn-cam" onclick="triggerCam('bl_p2')">📸 Kamera</button><button type="button" class="btn-gal" onclick="triggerGal('bl_p2')">📁 Galeri</button></div>
-                    <input type="file" id="file_bl_p2_cam" accept="image/*" capture="environment" multiple style="display:none" onchange="previewMultiple(this, 'bl_p2')">
-                    <input type="file" id="file_bl_p2_gal" accept="image/*" multiple style="display:none" onchange="previewMultiple(this, 'bl_p2')">
-                    <div class="preview-container" id="prev_bl_p2"></div>
+            </div>
+            <div class="pump-body" id="body_bl_p2">
+                <div class="param-grid">
+                    <div class="field-box"><div class="field-top"><label>1. Panel</label></div><select id="bl_p2_panel" onchange="checkPumpAbnormal('bl_p2')"><option>Auto</option><option>Manual</option><option>Off</option></select></div>
+                    <div class="field-box"><div class="field-top"><label>2. Getaran</label></div><select id="bl_p2_getaran" onchange="checkPumpAbnormal('bl_p2')"><option>Normal</option><option>Bising</option></select></div>
+                    <div class="field-box"><div class="field-top"><label>3. Kondisi Sekitar</label></div><select id="bl_p2_bersih" onchange="checkPumpAbnormal('bl_p2')"><option>Bersih</option><option>Kotor</option></select></div>
+                    <div class="field-box"><div class="field-top"><label>4. Pipa Udara</label></div><select id="bl_p2_pipa" onchange="checkPumpAbnormal('bl_p2')"><option>Aman</option><option>Bermasalah</option></select></div>
+                    <div class="field-box" id="box_bl_p2_filter">
+                        <div class="field-top"><label>5. Filter</label><span class="cycle-badge badge-filter">Saran: 3 Bln</span></div>
+                        <select id="bl_p2_filter" onchange="onFilterOrOliChange('bl_p2', 'filter')"><option>Bersih</option><option>Kotor</option><option>Ganti Baru</option></select>
+                        <div class="pm-last-replace" id="last_bl_p2_filter"></div>
+                        <div class="pm-warning-text" id="warn_bl_p2_filter"></div>
+                    </div>
+                    <div class="field-box" id="box_bl_p2_oli">
+                        <div class="field-top"><label>6. Oli</label><span class="cycle-badge badge-oli">Saran: 3 Bln</span></div>
+                        <select id="bl_p2_oli" onchange="onFilterOrOliChange('bl_p2', 'oli')"><option>Bagus</option><option>Kotor</option><option>Ganti Baru</option></select>
+                        <div class="pm-last-replace" id="last_bl_p2_oli"></div>
+                        <div class="pm-warning-text" id="warn_bl_p2_oli"></div>
+                    </div>
+                    <div class="field-box span-full" id="box_bl_p2_belt">
+                        <div class="field-top"><label>7. Vanbelt</label><span class="cycle-badge badge-belt">Saran: 6 Bln</span></div>
+                        <select id="bl_p2_belt" onchange="onBeltChange('bl_p2')"><option>Bagus</option><option>Rusak</option><option>Ganti Baru</option></select>
+                        <div class="pm-last-replace" id="last_bl_p2_belt"></div>
+                        <div class="pm-warning-text" id="warn_bl_p2_belt"></div>
+                    </div>
+                    <div class="field-box span-full"><div class="field-top"><label>8. Keterangan / Catatan</label></div><input type="text" id="bl_p2_ket" placeholder="Kosongkan jika bagus dan aman"></div>
+                    <div class="photo-section-box">
+                        <label style="font-size: 12px; margin-bottom: 4px;">📸 9. Foto Pompa 2 Lama (Bisa Lebih Dari 1)</label>
+                        <div class="photo-btns"><button type="button" class="btn-cam" onclick="triggerCam('bl_p2')">📸 Kamera</button><button type="button" class="btn-gal" onclick="triggerGal('bl_p2')">📁 Galeri</button></div>
+                        <input type="file" id="file_bl_p2_cam" accept="image/*" capture="environment" multiple style="display:none" onchange="previewMultiple(this, 'bl_p2')">
+                        <input type="file" id="file_bl_p2_gal" accept="image/*" multiple style="display:none" onchange="previewMultiple(this, 'bl_p2')">
+                        <div class="preview-container" id="prev_bl_p2"></div>
+                    </div>
                 </div>
             </div>
         </div>
-        
+
         <button type="submit" id="btnSubmit" class="btn-submit">🚀 Simpan Data Pengecekan Bulanan</button>
     </form>
 
-    <div class="tracker-container">
-        <h3 style="color: #4c1d95; margin-top:0; font-size:16px; border-bottom: 2px solid #e9d5ff; padding-bottom: 10px;">
-            📋 Detail Pengecekan <span id="labelBulanRiwayat"></span>
-        </h3>
+    <!-- REKAP 1 TAHUN -->
+    <div class="yearly-tracker-box" id="yearlyTrackerSection">
+        <div class="yearly-tracker-header">
+            <h3 class="yearly-tracker-title">📅 Catatan Pengecekan 1 Tahun (<span id="labelTahunRekap">2026</span>)</h3>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="yearly-summary-pill" id="yearlySummaryCount">0/12 Bulan Tuntas</span>
+                <select id="tahunPengecekan" onchange="ubahTahunDariRekap(this.value)" style="width: auto; padding: 4px 8px; font-size: 12px; font-weight: 700;">
+                    <option value="2025">2025</option>
+                    <option value="2026" selected>2026</option>
+                    <option value="2027">2027</option>
+                </select>
+            </div>
+        </div>
+        <div class="yearly-helper-note">💡 <b>Klik bulan di bawah:</b> Jika <b>sudah dicek</b> akan langsung menampilkan detail pengecekannya. Jika <b>belum dicek</b> akan diarahkan untuk mengisi form.</div>
+        <div class="month-grid-12" id="gridRekap1Tahun"></div>
+        <div class="unfilled-alert-banner" id="unfilledAlertBox"></div>
+    </div>
+
+    <!-- DETAIL RIWAYAT BERSTRUKTUR TABEL -->
+    <div class="tracker-container" id="detailRiwayatSection">
+        <div class="detail-header-bar">
+            <h3 class="detail-header-title">📋 Detail Pengecekan <span id="labelBulanRiwayat"></span></h3>
+            <div class="detail-header-btns">
+                <button type="button" class="btn-edit-month" id="btnEditBulanIni" style="display:none;" onclick="muatKeFormEdit()">✏️ Edit Data Bulan Ini</button>
+                <button type="button" class="btn-print-ba" onclick="cetakPdfPotret()">🖨️ Print PDF</button>
+            </div>
+        </div>
         <div id="riwayatBulananContainer"></div>
     </div>
+</div>
 
-    <div class="row-group" style="background: #f3e8ff; padding: 10px; border-radius: 8px; margin-top: 35px; margin-bottom: 15px;">
-        <div class="form-group" style="margin-bottom: 0;">
-            <label style="color: #4c1d95;">Pilih Tahun Riwayat</label>
-            <select id="tahunPengecekan" onchange="sinkronisasiDataTahun()">
-                <option value="2025">2025</option>
-                <option value="2026" selected>2026</option>
-                <option value="2027">2027</option>
-            </select>
+<!-- MODAL EDIT SIKLUS PM -->
+<div class="modal-overlay" id="pmConfigModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>⚙️ Edit Siklus PM (Catatan Saran)</h3>
+            <button type="button" class="btn-close-modal" onclick="closePmConfigModal()">Tutup</button>
         </div>
-        <div class="form-group" style="margin-bottom: 0;">
-            <label style="color: #4c1d95;">Pilih Bulan Riwayat</label>
-            <select id="bulanPengecekan" onchange="sinkronisasiDataTahun()">
-                <option value="0">Januari</option><option value="1">Februari</option><option value="2">Maret</option>
-                <option value="3">April</option><option value="4">Mei</option><option value="5">Juni</option>
-                <option value="6">Juli</option><option value="7">Agustus</option><option value="8">September</option>
-                <option value="9">Oktober</option><option value="10">November</option><option value="11">Desember</option>
-            </select>
+        <div class="modal-note">
+            Pengaturan ini disimpan langsung ke <b>Google Sheets</b> (sheet <code>PengaturanPM</code>), sehingga otomatis sama untuk semua teknisi yang membuka link ini.<br>
+            Sifatnya <b>catatan saran rutin</b> (opsional) — jika komponen sudah <b>Kotor / Rusak</b>, sistem tetap mengingatkan untuk wajib segera diganti.
+        </div>
+        <div class="form-group">
+            <label>Siklus Saran Filter (Bulan)</label>
+            <input type="number" id="cfg_filter" min="1" max="24" value="3">
+        </div>
+        <div class="form-group">
+            <label>Siklus Saran Oli (Bulan)</label>
+            <input type="number" id="cfg_oli" min="1" max="24" value="3">
+        </div>
+        <div class="form-group">
+            <label>Siklus Saran Vanbelt (Bulan)</label>
+            <input type="number" id="cfg_belt" min="1" max="36" value="6">
+        </div>
+        <div class="form-group">
+            <label>Catatan Tambahan PM</label>
+            <textarea id="cfg_note" rows="2" placeholder="Catatan saran PM..."></textarea>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary-modal" onclick="closePmConfigModal()">Tutup</button>
+            <button type="button" class="btn-save-modal" id="btnSavePmCfg" onclick="simpanPmConfigKeSheet()">💾 Simpan ke Sheet</button>
         </div>
     </div>
+</div>
 
-    <div class="action-box">
-        <label style="color: #831843; font-weight: bold; font-size: 14px;">Unduh Laporan PDF Tahunan (Tabel & Full Foto)</label>
-        <div style="font-size: 12px; color: #666; margin: 5px 0 10px 0;">Sistem mencetak tabel 12 bulan dan melampirkan <b>SELURUH Foto Bukti Pengecekan selama Tahun <span id="labelBulanPdfTeks" style="color:#9d174d;"></span></b>.</div>
-        <button class="btn-pdf" onclick="window.print()">🖨️ Cetak PDF + Lampiran Foto 1 Tahun <span id="btnTahunPdf">2026</span></button>
+<!-- MODAL INTEGRASI GOOGLE SHEETS -->
+<div class="modal-overlay" id="statusModal">
+    <div class="modal-box modal-integrasi">
+        <div class="modal-header">
+            <h3>Integrasi Google Sheets (Sumber Data Utama)</h3>
+            <button type="button" class="btn-close-modal" onclick="closeStatusModal()">Tutup</button>
+        </div>
+
+        <div class="int-status-banner loading" id="intStatusBanner">
+            <span class="status-dot"></span>
+            <span id="modalStatusDetail">Status: Mengecek koneksi ke Google Sheets...</span>
+        </div>
+
+        <div class="int-info-card">
+            <strong>Mode Langsung Google Sheet:</strong>
+            <ul>
+                <li>Data pengecekan tidak disimpan di <code>localStorage</code> agar selalu sama saat dibuka banyak orang.</li>
+                <li>Link foto dari Google Drive folder <b>"Foto Pengecekan Blower Hermina"</b> otomatis tampil dan bisa dibuka/diunduh.</li>
+            </ul>
+        </div>
+
+        <label for="inputScriptUrl" style="font-size:12.5px; color:#0f172a; margin-bottom:6px;">URL Web App Google Apps Script</label>
+        <input type="text" id="inputScriptUrl" class="int-url-input" placeholder="https://script.google.com/macros/s/.../exec">
+
+        <div class="int-btn-grid">
+            <button type="button" class="btn-int-primary" onclick="simpanUrlDanTarikData()">Simpan URL &amp; Tarik Data</button>
+            <button type="button" class="btn-int-secondary" onclick="muatDataDariSheet()">Tarik Data dari Sheet</button>
+            <button type="button" class="btn-int-secondary" onclick="syncSemuaDataSekarang()">Sync Semua Data Sekarang</button>
+        </div>
+
+        <div class="int-code-header">
+            <span>Kode Google Apps Script (Code.gs):</span>
+            <div class="int-code-actions">
+                <button type="button" class="btn-code-action" onclick="simpanCodeGsDraft()">Simpan Script</button>
+                <button type="button" class="btn-code-action" onclick="salinCodeGs()">Salin</button>
+                <button type="button" class="btn-code-action btn-code-reset" onclick="resetCodeGsDefault()">Reset Default</button>
+            </div>
+        </div>
+        <textarea id="codeGsPreview" class="int-code-textarea" spellcheck="false"></textarea>
     </div>
 </div>
 
 <div id="printArea"></div>
 
 <script>
-    var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz5-fGp8ADIYyAWM5SBm6delvNIN3JCOOU1J9TCXz9o3vhMVq_fnLMxRi0y-8PG8v6F/exec"; 
+    var DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbws4oqDiJD2ns2f4hUA8BeaB9B6yw06DTNxK3rIo2t0gAhXS3ZUOAFhg3tKQB84yywLUw/exec";
+    var SCRIPT_URL = DEFAULT_SCRIPT_URL;
+
+    var DEFAULT_CODE_GS = `const SHEET_CONFIG = "PengaturanPM";
+const FOLDER_NAME = "Foto Pengecekan Blower Hermina";
+const DATA_HEADERS = ["Timestamp", "Tanggal", "Jam", "Petugas", "Tahun", "Bulan", "Laporan", "Link Foto"];
+
+function getTargetFolder() {
+  const folders = DriveApp.getFoldersByName(FOLDER_NAME);
+  if (folders.hasNext()) return folders.next();
+  return DriveApp.createFolder(FOLDER_NAME);
+}
+
+function getOrCreateYearSheet(ss, tahunStr) {
+  const sheetName = String(tahunStr).trim();
+  let sh = ss.getSheetByName(sheetName);
+  if (!sh) {
+    sh = ss.insertSheet(sheetName);
+    sh.appendRow(DATA_HEADERS);
+    sh.getRange(1, 1, 1, DATA_HEADERS.length).setFontWeight("bold");
+  }
+  return sh;
+}
+
+function getOrCreateConfigSheet(ss) {
+  let sh = ss.getSheetByName(SHEET_CONFIG);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_CONFIG);
+    sh.appendRow(["Key", "Value", "UpdatedAt", "UpdatedBy"]);
+    sh.appendRow(["filterMonths", "3", new Date(), "System"]);
+    sh.appendRow(["oliMonths", "3", new Date(), "System"]);
+    sh.appendRow(["beltMonths", "6", new Date(), "System"]);
+    sh.appendRow(["pmNote", "Siklus bersifat saran rutin. Jika komponen sudah kotor atau rusak, wajib segera diganti.", new Date(), "System"]);
+  }
+  return sh;
+}
+
+function getPmConfig(ss) {
+  const sh = getOrCreateConfigSheet(ss);
+  const rows = sh.getDataRange().getValues();
+  const cfg = { filterMonths: 3, oliMonths: 3, beltMonths: 6, pmNote: "Siklus bersifat saran rutin. Jika komponen sudah kotor atau rusak, wajib segera diganti." };
+  for (let i = 1; i < rows.length; i++) {
+    const k = String(rows[i][0] || "").trim();
+    const v = rows[i][1];
+    if (k === "filterMonths") cfg.filterMonths = Number(v) || 3;
+    if (k === "oliMonths") cfg.oliMonths = Number(v) || 3;
+    if (k === "beltMonths") cfg.beltMonths = Number(v) || 6;
+    if (k === "pmNote") cfg.pmNote = String(v || "");
+  }
+  return cfg;
+}
+
+function savePmConfig(ss, cfgData) {
+  const sh = getOrCreateConfigSheet(ss);
+  const rows = sh.getDataRange().getValues();
+  const now = new Date();
+  const updatedBy = cfgData.updatedBy || "Teknisi";
+  const updates = {
+    filterMonths: String(cfgData.filterMonths || 3),
+    oliMonths: String(cfgData.oliMonths || 3),
+    beltMonths: String(cfgData.beltMonths || 6),
+    pmNote: String(cfgData.pmNote || "Siklus bersifat saran rutin. Jika komponen sudah kotor atau rusak, wajib segera diganti.")
+  };
+  Object.keys(updates).forEach(function(key) {
+    let found = false;
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]).trim() === key) {
+        sh.getRange(i + 1, 2, 1, 3).setValues([[updates[key], now, updatedBy]]);
+        found = true;
+        break;
+      }
+    }
+    if (!found) sh.appendRow([key, updates[key], now, updatedBy]);
+  });
+}
+
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const allSheets = ss.getSheets();
+    const combinedData = [DATA_HEADERS];
+    allSheets.forEach(function(sh) {
+      const name = sh.getName().trim();
+      if (/^\\d{4}$/.test(name)) {
+        const rows = sh.getDataRange().getValues();
+        for (let i = 1; i < rows.length; i++) {
+          if (rows[i].join("").trim() !== "") combinedData.push(rows[i]);
+        }
+      }
+    });
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "success", data: combinedData, pmConfig: getPmConfig(ss)
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const body = JSON.parse(e.postData.contents);
+    if (body.action === "savePmConfig") {
+      savePmConfig(ss, body);
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success", message: "Pengaturan siklus PM berhasil disimpan.", pmConfig: getPmConfig(ss)
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    const tahunInput = String(body.tahun || new Date().getFullYear()).trim();
+    const shData = getOrCreateYearSheet(ss, tahunInput);
+    const uploadedLinks = [];
+    if (Array.isArray(body.fotos) && body.fotos.length > 0) {
+      const folder = getTargetFolder();
+      body.fotos.forEach(function(f) {
+        if (!f.base64) return;
+        const blob = Utilities.newBlob(Utilities.base64Decode(f.base64), f.mimeType || "image/jpeg", f.filename || "foto.jpg");
+        const file = folder.createFile(blob);
+        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        uploadedLinks.push(file.getUrl());
+      });
+    }
+    const existingLinks = Array.isArray(body.existingFotoLinks) ? body.existingFotoLinks : [];
+    const newLinksStr = existingLinks.concat(uploadedLinks).join("\\n");
+    const rows = shData.getDataRange().getValues();
+    let updatedRowIdx = -1;
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][4] || "").trim() === tahunInput && String(rows[i][5] || "").trim() === String(body.bulanName).trim()) {
+        updatedRowIdx = i + 1;
+        break;
+      }
+    }
+    if (updatedRowIdx > -1) {
+      const oldLinks = String(rows[updatedRowIdx - 1][7] || "").trim();
+      const finalLinks = body.replaceLinks ? newLinksStr : (oldLinks ? (uploadedLinks.length ? oldLinks + "\\n" + uploadedLinks.join("\\n") : oldLinks) : newLinksStr);
+      shData.getRange(updatedRowIdx, 1, 1, 8).setValues([[new Date(), body.tanggal, body.jam, body.petugas, tahunInput, body.bulanName, body.laporan, finalLinks]]);
+    } else {
+      shData.appendRow([new Date(), body.tanggal, body.jam, body.petugas, tahunInput, body.bulanName, body.laporan, newLinksStr]);
+    }
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "success",
+      message: updatedRowIdx > -1 ? "Data " + body.bulanName + " " + tahunInput + " berhasil diperbarui." : "Data baru berhasil disimpan di tab " + tahunInput + "."
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
 
     var d = new Date();
-    var curYear = d.getFullYear(); 
-    var curMonth = d.getMonth();   
+    var curYear = d.getFullYear();
+    var curMonth = d.getMonth();
     var monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    var shortMonthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
 
-    var simDatabase = { "2026": { } };
+    var simDatabase = {};
     var storedFiles = { bb_p1: [], bb_p2: [], bl_p1: [], bl_p2: [] };
+    var selectedYear = curYear.toString();
+    var selectedMonthIdx = curMonth;
+    var isEditMode = false;
+
+    var pmConfig = {
+        filterMonths: 3,
+        oliMonths: 3,
+        beltMonths: 6,
+        pmNote: "Siklus bersifat saran rutin. Jika komponen sudah kotor atau rusak, wajib segera diganti."
+    };
+
+    var normalValues = { panel: "Auto", getaran: "Normal", bersih: "Bersih", pipa: "Aman", filter: "Bersih", oli: "Bagus", belt: "Bagus" };
+
+    function setConnectionStatus(state, badgeText, detailText) {
+        var el = document.getElementById('statusInfo');
+        var txt = document.getElementById('statusText');
+        var banner = document.getElementById('intStatusBanner');
+        var detail = document.getElementById('modalStatusDetail');
+
+        el.className = 'status-koneksi ' + (state === 'ok' ? 'status-connected' : (state === 'loading' ? 'status-loading' : 'status-disconnected'));
+        txt.innerText = badgeText || 'Google Sheets';
+        banner.className = 'int-status-banner ' + (state === 'ok' ? 'ok' : (state === 'loading' ? 'loading' : 'err'));
+        detail.innerText = detailText || (state === 'ok' ? 'Status: Terhubung ke URL Web App Google Sheets' : (state === 'loading' ? 'Status: Sedang memuat data dari Google Sheets...' : 'Status: Tidak terhubung ke Google Sheets'));
+    }
+
+    function openStatusModal() {
+        document.getElementById('inputScriptUrl').value = SCRIPT_URL;
+        if (!document.getElementById('codeGsPreview').value.trim()) {
+            document.getElementById('codeGsPreview').value = DEFAULT_CODE_GS;
+        }
+        document.getElementById('statusModal').classList.add('show');
+    }
+    function closeStatusModal() { document.getElementById('statusModal').classList.remove('show'); }
+
+    function simpanUrlDanTarikData() {
+        var urlBaru = document.getElementById('inputScriptUrl').value.trim();
+        if (!urlBaru || urlBaru.indexOf('script.google.com') === -1) {
+            alert('Masukkan URL Web App Google Apps Script yang valid.');
+            return;
+        }
+        SCRIPT_URL = urlBaru;
+        muatDataDariSheet();
+    }
+
+    function syncSemuaDataSekarang() { muatDataDariSheet(); }
+    function simpanCodeGsDraft() { alert('Script aktif di tampilan ini. Klik "Salin" lalu tempel ke Extensions → Apps Script di Google Sheets Anda.'); }
+
+    function salinCodeGs() {
+        var ta = document.getElementById('codeGsPreview');
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ta.value).then(function() {
+                alert('Kode Google Apps Script (Code.gs) berhasil disalin!');
+            }).catch(function() {
+                document.execCommand('copy');
+                alert('Kode Google Apps Script (Code.gs) berhasil disalin!');
+            });
+        } else {
+            document.execCommand('copy');
+            alert('Kode Google Apps Script (Code.gs) berhasil disalin!');
+        }
+    }
+
+    function resetCodeGsDefault() {
+        document.getElementById('codeGsPreview').value = DEFAULT_CODE_GS;
+        document.getElementById('inputScriptUrl').value = DEFAULT_SCRIPT_URL;
+        SCRIPT_URL = DEFAULT_SCRIPT_URL;
+        alert('Script dan URL dikembalikan ke pengaturan default.');
+    }
+
+    function openPmConfigModal() {
+        document.getElementById('cfg_filter').value = pmConfig.filterMonths;
+        document.getElementById('cfg_oli').value = pmConfig.oliMonths;
+        document.getElementById('cfg_belt').value = pmConfig.beltMonths;
+        document.getElementById('cfg_note').value = pmConfig.pmNote || '';
+        document.getElementById('pmConfigModal').classList.add('show');
+    }
+    function closePmConfigModal() { document.getElementById('pmConfigModal').classList.remove('show'); }
+
+    function terapkanLabelPmKeUI() {
+        document.getElementById('stripFilter').innerText = pmConfig.filterMonths + ' bln';
+        document.getElementById('stripOli').innerText = pmConfig.oliMonths + ' bln';
+        document.getElementById('stripBelt').innerText = pmConfig.beltMonths + ' bln';
+        document.querySelectorAll('.badge-filter').forEach(function(el) { el.innerText = 'Saran: ' + pmConfig.filterMonths + ' Bln'; });
+        document.querySelectorAll('.badge-oli').forEach(function(el) { el.innerText = 'Saran: ' + pmConfig.oliMonths + ' Bln'; });
+        document.querySelectorAll('.badge-belt').forEach(function(el) { el.innerText = 'Saran: ' + pmConfig.beltMonths + ' Bln'; });
+        refreshAllPmAlerts();
+    }
+
+    function simpanPmConfigKeSheet() {
+        var btn = document.getElementById('btnSavePmCfg');
+        var f = parseInt(document.getElementById('cfg_filter').value, 10) || 3;
+        var o = parseInt(document.getElementById('cfg_oli').value, 10) || 3;
+        var b = parseInt(document.getElementById('cfg_belt').value, 10) || 6;
+        var note = document.getElementById('cfg_note').value.trim();
+
+        btn.disabled = true;
+        btn.innerText = '⏳ Menyimpan...';
+
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                action: 'savePmConfig',
+                filterMonths: f,
+                oliMonths: o,
+                beltMonths: b,
+                pmNote: note,
+                updatedBy: document.getElementById('petugas').value.trim() || 'Teknisi'
+            })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+            if (res && res.status === 'success') {
+                pmConfig = res.pmConfig || { filterMonths: f, oliMonths: o, beltMonths: b, pmNote: note };
+                terapkanLabelPmKeUI();
+                sinkronisasiDataTahun();
+                closePmConfigModal();
+                alert('✅ Pengaturan siklus PM berhasil disimpan ke Google Sheets!');
+            } else {
+                alert('❌ Gagal menyimpan: ' + (res.message || 'Pastikan Code.gs sudah diperbarui.'));
+            }
+        })
+        .catch(function(err) {
+            alert('❌ Koneksi gagal saat menyimpan siklus PM.');
+            console.error(err);
+        })
+        .finally(function() {
+            btn.disabled = false;
+            btn.innerText = '💾 Simpan ke Sheet';
+        });
+    }
+
+    function normalisasiKeterangan(val) {
+        var cleaned = (val || '').toString().trim();
+        return (!cleaned || cleaned === '-') ? 'Bagus dan aman' : cleaned;
+    }
+
+    function hasCustomNote(val) {
+        var s = (val || '').toString().trim().toLowerCase();
+        return s !== '' && s !== '-' && s !== 'bagus dan aman';
+    }
+
+    function formatTanggalAman(rawVal, fallbackText) {
+        var s = (rawVal || '').toString().trim();
+        if (!s || s === '-') return fallbackText;
+        if (s.indexOf('T') > -1 && /^\d{4}-\d{2}-\d{2}/.test(s)) return s.split('T')[0];
+        return s;
+    }
+
+    function formatJamAman(rawVal) {
+        var s = (rawVal || '').toString().trim();
+        if (!s || s === '-') return '';
+        if (/^\d{1,2}[:.]\d{2}/.test(s)) {
+            var m = s.match(/(\d{1,2})[:.](\d{2})/);
+            if (m) return padZero(parseInt(m[1], 10)) + ':' + m[2];
+        }
+        if (s.indexOf('T') > -1) {
+            var dt = new Date(s);
+            if (!isNaN(dt.getTime())) {
+                return padZero(dt.getHours()) + ':' + padZero(dt.getMinutes());
+            }
+        }
+        return '';
+    }
+
+    function padZero(num) { return (num < 10 ? '0' : '') + num; }
+
+    function setWaktuSekarang() {
+        var now = new Date();
+        document.getElementById('tanggal').value = now.getFullYear() + '-' + padZero(now.getMonth() + 1) + '-' + padZero(now.getDate());
+        document.getElementById('jam').value = padZero(now.getHours()) + ':' + padZero(now.getMinutes());
+    }
+
+    function togglePump(pumpId, forceState) {
+        var body = document.getElementById('body_' + pumpId);
+        var btn = document.getElementById('btn_toggle_' + pumpId);
+        var shouldCollapse = typeof forceState === 'boolean' ? forceState : !body.classList.contains('collapsed');
+        body.classList.toggle('collapsed', shouldCollapse);
+        btn.innerText = shouldCollapse ? 'Buka' : 'Tutup';
+    }
+
+    function onFilterOrOliChange(pumpId, itemType) { checkPumpAbnormal(pumpId); updateCycleWarning(pumpId, itemType); }
+    function onBeltChange(pumpId) { checkPumpAbnormal(pumpId); updateCycleWarning(pumpId, 'belt'); }
+
+    function checkPumpAbnormal(pumpId) {
+        var hasAbnormal = false;
+        Object.keys(normalValues).forEach(function(key) {
+            var el = document.getElementById(pumpId + '_' + key);
+            if (!el) return;
+            var isBad = (el.value !== normalValues[key] && el.value !== 'Ganti Baru');
+            el.classList.toggle('is-abnormal', isBad);
+            if (isBad) hasAbnormal = true;
+        });
+        var badge = document.getElementById('alert_' + pumpId);
+        if (badge) badge.classList.toggle('show', hasAbnormal);
+        return hasAbnormal;
+    }
+
+    function setPumpNormal(pumpId) {
+        Object.keys(normalValues).forEach(function(key) {
+            var el = document.getElementById(pumpId + '_' + key);
+            if (el) el.value = normalValues[key];
+        });
+        checkPumpAbnormal(pumpId);
+        updateCycleWarning(pumpId, 'filter');
+        updateCycleWarning(pumpId, 'oli');
+        updateCycleWarning(pumpId, 'belt');
+    }
+
+    function setGroupNormal(pumpIds) { pumpIds.forEach(setPumpNormal); }
+
+    function getTargetYearMonthIndex() {
+        var tglVal = document.getElementById('tanggal').value;
+        if (tglVal && /^\d{4}-\d{2}-\d{2}$/.test(tglVal)) {
+            var parts = tglVal.split('-');
+            return { year: parseInt(parts[0], 10), monthIdx: parseInt(parts[1], 10) - 1 };
+        }
+        return { year: parseInt(selectedYear, 10) || curYear, monthIdx: parseInt(selectedMonthIdx, 10) || curMonth };
+    }
+
+    function getLastReplacementDiff(pumpId, itemType, targetYear, targetMonthIdx) {
+        var targetTotalMonths = targetYear * 12 + targetMonthIdx;
+        var latestTotalMonths = null;
+
+        Object.keys(simDatabase).forEach(function(yrStr) {
+            var yr = parseInt(yrStr, 10);
+            if (isNaN(yr)) return;
+            var yearData = simDatabase[yrStr] || {};
+            for (var m = 0; m < 12; m++) {
+                var entry = (yearData[m] && yearData[m][pumpId]) ? yearData[m][pumpId] : null;
+                if (!entry || entry.status !== 'done') continue;
+                var replaced = (itemType === 'filter' && entry.filter === 'Ganti Baru') ||
+                               (itemType === 'oli' && entry.oli === 'Ganti Baru') ||
+                               (itemType === 'belt' && entry.belt === 'Ganti Baru');
+                if (replaced) {
+                    var itemTotalMonths = yr * 12 + m;
+                    if (itemTotalMonths <= targetTotalMonths && (latestTotalMonths === null || itemTotalMonths > latestTotalMonths)) {
+                        latestTotalMonths = itemTotalMonths;
+                    }
+                }
+            }
+        });
+
+        if (latestTotalMonths === null) return { hasHistory: false, monthsElapsed: null, lastLabel: null };
+        return {
+            hasHistory: true,
+            monthsElapsed: targetTotalMonths - latestTotalMonths,
+            lastLabel: shortMonthNames[latestTotalMonths % 12] + ' ' + Math.floor(latestTotalMonths / 12)
+        };
+    }
+
+    function updateCycleWarning(pumpId, itemType) {
+        var boxEl = document.getElementById('box_' + pumpId + '_' + itemType);
+        var warnEl = document.getElementById('warn_' + pumpId + '_' + itemType);
+        var lastEl = document.getElementById('last_' + pumpId + '_' + itemType);
+        var selectEl = document.getElementById(pumpId + '_' + itemType);
+        if (!boxEl || !warnEl || !selectEl) return;
+
+        boxEl.classList.remove('due-warning', 'due-soon');
+        warnEl.innerText = '';
+
+        var labelItem = (itemType === 'filter') ? 'Filter' : ((itemType === 'oli') ? 'Oli' : 'Vanbelt');
+        var val = selectEl.value;
+        var intervalMonths = (itemType === 'filter') ? pmConfig.filterMonths : ((itemType === 'oli') ? pmConfig.oliMonths : pmConfig.beltMonths);
+        var target = getTargetYearMonthIndex();
+        var historyInfo = getLastReplacementDiff(pumpId, itemType, target.year, target.monthIdx);
+
+        if (lastEl) {
+            if (historyInfo.hasHistory) {
+                var elapsedTxt = historyInfo.monthsElapsed === 0 ? 'bulan ini' : historyInfo.monthsElapsed + ' bln lalu';
+                lastEl.innerHTML = '🔄 Terakhir ganti: <b>' + historyInfo.lastLabel + '</b> (' + elapsedTxt + ')';
+            } else {
+                lastEl.innerHTML = '🔄 Terakhir ganti: <b>Belum ada riwayat</b>';
+            }
+        }
+
+        if (val === 'Kotor' || val === 'Rusak') {
+            boxEl.classList.add('due-warning');
+            warnEl.innerText = '🚨 KONDISI ' + val.toUpperCase() + '! ' + labelItem + ' harus segera diganti.';
+            return;
+        }
+        if (val === 'Ganti Baru') return;
+
+        if (!historyInfo.hasHistory) {
+            boxEl.classList.add('due-soon');
+            warnEl.innerText = '💡 Saran PM: cek/ganti ' + labelItem + ' tiap ' + intervalMonths + ' bln.';
+            return;
+        }
+
+        var elapsed = historyInfo.monthsElapsed;
+        if (elapsed >= intervalMonths) {
+            boxEl.classList.add('due-soon');
+            warnEl.innerText = '💡 Saran PM: sudah ' + elapsed + ' bln sejak ganti ' + labelItem + '. Pertimbangkan ganti jika perlu.';
+        } else if (elapsed === intervalMonths - 1) {
+            boxEl.classList.add('due-soon');
+            warnEl.innerText = '⏳ Saran PM: bulan depan genap ' + intervalMonths + ' bln.';
+        }
+    }
+
+    function refreshAllPmAlerts() {
+        ['bb_p1', 'bb_p2', 'bl_p1', 'bl_p2'].forEach(function(id) {
+            updateCycleWarning(id, 'filter');
+            updateCycleWarning(id, 'oli');
+            updateCycleWarning(id, 'belt');
+        });
+    }
 
     function cekKoneksi() {
-        var statusInfo = document.getElementById('statusInfo');
         if (SCRIPT_URL === "" || SCRIPT_URL.indexOf("script.google.com") === -1) {
-            statusInfo.innerHTML = "⚠️ Belum Konek ke Web App!";
-            statusInfo.className = "status-koneksi status-disconnected";
-            return false;
-        } else if (navigator.onLine) {
-            statusInfo.innerText = "Web App Terhubung ✅";
-            statusInfo.className = "status-koneksi status-connected";
-            return true;
-        } else {
-            statusInfo.innerText = "Internet Terputus ❌";
-            statusInfo.className = "status-koneksi status-disconnected";
+            setConnectionStatus('err', 'Google Sheets', 'Status: URL Web App belum valid');
             return false;
         }
+        if (!navigator.onLine) {
+            setConnectionStatus('err', 'Google Sheets', 'Status: Koneksi internet terputus (Offline)');
+            return false;
+        }
+        return true;
     }
 
     function generateDriveImageHtml(url, className) {
         if (!url) return '';
         var originalUrl = url.trim();
-        var idMatch = originalUrl.match(/[-\w]{25,}/); 
-
-        if (!idMatch) {
-            return '<a href="' + originalUrl + '" target="_blank"><img src="' + originalUrl + '" class="' + className + '" alt="Foto"></a>';
-        }
-
+        var idMatch = originalUrl.match(/[-\w]{25,}/);
+        if (!idMatch) return '<a href="' + originalUrl + '" target="_blank"><img src="' + originalUrl + '" class="' + className + '" alt="Foto"></a>';
         var id = idMatch[0];
         var src1 = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w800';
         var src2 = 'https://lh3.googleusercontent.com/d/' + id;
-        
         var onErrorScript = "this.onerror=function(){ this.onerror=null; this.src='https://placehold.co/100x100?text=Gagal'; }; this.src='" + src2 + "';";
+        return '<a href="' + originalUrl + '" target="_blank" title="Klik untuk buka aslinya"><img src="' + src1 + '" class="' + className + '" referrerpolicy="no-referrer" alt="Foto" onerror="' + onErrorScript + '"></a>';
+    }
 
-        return '<a href="' + originalUrl + '" target="_blank" style="text-decoration:none; color:inherit;" title="Klik untuk buka aslinya">' +
-               '<img src="' + src1 + '" class="' + className + '" referrerpolicy="no-referrer" alt="Foto" onerror="' + onErrorScript + '">' +
-               '</a>';
+    function generateDrivePhotoCardHtml(url) {
+        if (!url) return '';
+        var originalUrl = url.trim();
+        var idMatch = originalUrl.match(/[-\w]{25,}/);
+        var thumbSrc = originalUrl;
+        var fallbackSrc = 'https://placehold.co/200x200?text=Gagal';
+        var viewUrl = originalUrl;
+        var dlUrl = originalUrl;
+
+        if (idMatch) {
+            var id = idMatch[0];
+            thumbSrc = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w800';
+            fallbackSrc = 'https://lh3.googleusercontent.com/d/' + id;
+            viewUrl = 'https://drive.google.com/file/d/' + id + '/view';
+            dlUrl = 'https://drive.google.com/uc?export=download&id=' + id;
+        }
+
+        var onErrorScript = "this.onerror=function(){ this.onerror=null; this.src='https://placehold.co/200x200?text=Gagal'; }; this.src='" + fallbackSrc + "';";
+        return '<div class="riwayat-photo-card">' +
+            '<a href="' + viewUrl + '" target="_blank">' +
+                '<img src="' + thumbSrc + '" referrerpolicy="no-referrer" alt="Foto" onerror="' + onErrorScript + '">' +
+            '</a>' +
+            '<div class="photo-card-btns">' +
+                '<a href="' + viewUrl + '" target="_blank" class="btn-view-photo">🔍 Lihat Foto</a>' +
+                '<a href="' + dlUrl + '" target="_blank" class="btn-dl-photo">⬇ Download</a>' +
+            '</div>' +
+        '</div>';
     }
 
     function muatDataDariSheet() {
-        var statusInfo = document.getElementById('statusInfo');
-        statusInfo.innerHTML = "Mengunduh data dari Sheet... 🔄";
-        statusInfo.style.backgroundColor = "#fffbeb";
-        statusInfo.style.color = "#b45309";
-        
-        fetch(SCRIPT_URL)
-        .then(function(response) { return response.json(); })
+        if (!cekKoneksi()) return;
+        setConnectionStatus('loading', 'Google Sheets', 'Status: Sedang menarik data dari Google Sheets...');
+
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timeoutId = controller ? setTimeout(function() { controller.abort(); }, 15000) : null;
+
+        fetch(SCRIPT_URL, controller ? { signal: controller.signal } : {})
+        .then(function(r) {
+            if (timeoutId) clearTimeout(timeoutId);
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json();
+        })
         .then(function(res) {
-            if(res.status === 'success' && res.data) {
-                var rows = res.data;
-                simDatabase = {}; 
-                
-                for(var i = 1; i < rows.length; i++) {
+            if (res && res.status === 'success') {
+                if (res.pmConfig) {
+                    pmConfig = {
+                        filterMonths: Number(res.pmConfig.filterMonths) || 3,
+                        oliMonths: Number(res.pmConfig.oliMonths) || 3,
+                        beltMonths: Number(res.pmConfig.beltMonths) || 6,
+                        pmNote: res.pmConfig.pmNote || pmConfig.pmNote
+                    };
+                }
+                terapkanLabelPmKeUI();
+
+                simDatabase = {};
+                var rows = Array.isArray(res.data) ? res.data : [];
+                for (var i = 1; i < rows.length; i++) {
                     var row = rows[i];
-                    if(row.length < 7) continue; 
-                    
-                    var tahunStr = row[4].toString();     
-                    var bulanNama = row[5].toString();    
-                    var laporanTxt = row[6].toString(); 
-                    
-                    var fotoLinksStr = (row.length > 7 && row[7]) ? row[7].toString() : "";  
-                    
+                    if (!Array.isArray(row) || row.length < 7) continue;
+                    var col1 = (row[1] || '').toString().trim();
+                    var col2 = (row[2] || '').toString().trim();
+                    var col3 = (row[3] || '').toString().trim();
+                    var tahunStr = (row[4] || '').toString().trim();
+                    var bulanNama = (row[5] || '').toString().trim();
+                    var laporanTxt = (row[6] || '').toString();
+                    var fotoLinksStr = (row.length > 7 && row[7]) ? row[7].toString() : "";
+
+                    var petugasRow = col3;
+                    var tanggalRow = col1;
+                    var jamRow = formatJamAman(col2);
+                    if (col2 && col2.indexOf('1899-12-30') === -1 && col2.indexOf('T') === -1 && !/^\d{1,2}[:.]\d{2}/.test(col2)) {
+                        petugasRow = col2;
+                        tanggalRow = col3;
+                        jamRow = '';
+                    }
+
                     var bulanIndex = monthNames.indexOf(bulanNama);
-                    if(bulanIndex === -1) continue;
-                    
-                    if(!simDatabase[tahunStr]) simDatabase[tahunStr] = {};
-                    if(!simDatabase[tahunStr][bulanIndex]) simDatabase[tahunStr][bulanIndex] = {};
-                    
+                    if (bulanIndex === -1 || !tahunStr) continue;
+
+                    if (!simDatabase[tahunStr]) simDatabase[tahunStr] = {};
+                    if (!simDatabase[tahunStr][bulanIndex]) {
+                        simDatabase[tahunStr][bulanIndex] = { meta: { petugas: petugasRow || '-', tanggal: tanggalRow || '-', jam: jamRow } };
+                    } else {
+                        simDatabase[tahunStr][bulanIndex].meta = {
+                            petugas: petugasRow || simDatabase[tahunStr][bulanIndex].meta.petugas,
+                            tanggal: tanggalRow || simDatabase[tahunStr][bulanIndex].meta.tanggal,
+                            jam: jamRow || simDatabase[tahunStr][bulanIndex].meta.jam
+                        };
+                    }
+
                     var parsed = parseLaporanTeks(laporanTxt, fotoLinksStr);
                     Object.assign(simDatabase[tahunStr][bulanIndex], parsed);
                 }
-                
-                statusInfo.innerText = "Data Terbaca ✅";
-                statusInfo.className = "status-koneksi status-connected";
-                sinkronisasiDataTahun(); 
+                setConnectionStatus('ok', 'Google Sheets', 'Status: Terhubung ke URL Web App Google Sheets');
+            } else {
+                setConnectionStatus('err', 'Google Sheets', 'Status: Format respons Google Sheets tidak sesuai');
             }
+            sinkronisasiDataTahun();
         })
         .catch(function(err) {
-            statusInfo.innerText = "Gagal Baca Data ❌";
+            if (timeoutId) clearTimeout(timeoutId);
+            setConnectionStatus('err', 'Google Sheets', err && err.name === 'AbortError' ? 'Status: Koneksi ke Google Sheets timeout' : 'Status: Gagal terhubung ke Google Sheets');
+            sinkronisasiDataTahun();
             console.error(err);
         });
     }
@@ -406,59 +1393,50 @@
     function parseLaporanTeks(txt, fotoLinksStr) {
         var result = {};
         var blocks = txt.split('[');
-        
-        var arrFotos = [];
-        if (fotoLinksStr) {
-            arrFotos = fotoLinksStr.split(/\r?\n|,/).map(function(s) { 
-                return s.trim(); 
-            }).filter(function(s) { 
-                return s !== ""; 
-            });
-        }
-
+        var arrFotos = fotoLinksStr ? fotoLinksStr.split(/\r?\n|,/).map(function(s) { return s.trim(); }).filter(Boolean) : [];
         result.allFotos = arrFotos;
-        var unmappedFotos = arrFotos.slice(); 
-        var completedPumps = []; 
+        var unmappedFotos = arrFotos.slice();
+        var completedPumps = [];
 
         blocks.forEach(function(block) {
             if (!block.trim()) return;
-            var id = "";
-            var searchTerms = [];
-            
+            var id = "", searchTerms = [];
             if (block.indexOf("Blower Baru - P1") > -1) { id = "bb_p1"; searchTerms = ["bb_p1", "baru - p1", "baru p1"]; }
             else if (block.indexOf("Blower Baru - P2") > -1) { id = "bb_p2"; searchTerms = ["bb_p2", "baru - p2", "baru p2"]; }
             else if (block.indexOf("Blower Lama - P1") > -1) { id = "bl_p1"; searchTerms = ["bl_p1", "lama - p1", "lama p1"]; }
             else if (block.indexOf("Blower Lama - P2") > -1) { id = "bl_p2"; searchTerms = ["bl_p2", "lama - p2", "lama p2"]; }
-            
+
             if (id) {
                 var getVal = function(key) {
                     var parts = block.split(key);
-                    if (parts.length < 2) return "-";
-                    var val = parts[1].split(/\||\n/)[0].trim();
-                    if (key === "Press: ") val = val.replace(" Bar", ""); 
-                    return val;
+                    return parts.length < 2 ? "-" : parts[1].split(/\||\n/)[0].trim();
                 };
-                
                 var photosForPump = [];
                 for (var i = unmappedFotos.length - 1; i >= 0; i--) {
-                    var url = unmappedFotos[i];
-                    var lowerUrl = url.toLowerCase();
-                    var isMatch = searchTerms.some(function(term) {
-                        return lowerUrl.indexOf(term) > -1;
-                    });
-                    
-                    if (isMatch) {
-                        photosForPump.unshift(url); 
-                        unmappedFotos.splice(i, 1); 
+                    var lowerUrl = unmappedFotos[i].toLowerCase();
+                    if (searchTerms.some(function(term) { return lowerUrl.indexOf(term) > -1; })) {
+                        photosForPump.unshift(unmappedFotos[i]);
+                        unmappedFotos.splice(i, 1);
                     }
                 }
-                
-                result[id] = { 
-                    status: 'done', 
-                    panel: getVal("Panel: "), getar: getVal("Getaran: "), filter: getVal("Filter: "), 
-                    oli: getVal("Oli: "), pipa: getVal("Pipa: "), sekitar: getVal("Kondisi Sekitar: "), 
-                    press: getVal("Press: "), pm: getVal("PM: "), ket: getVal("Catatan: "),
-                    fotoUrls: photosForPump 
+                var rawFilter = getVal("Filter: "), rawOli = getVal("Oli: "), rawBelt = getVal("Vanbelt: ");
+                if (rawBelt === "-") {
+                    var pmText = getVal("PM: ");
+                    if (pmText.indexOf("Vanbelt: Ganti Baru") > -1 || pmText.indexOf("Ganti Vanbelt") > -1) rawBelt = "Ganti Baru";
+                    else if (pmText.indexOf("Vanbelt: Rusak") > -1) rawBelt = "Rusak";
+                    else if (pmText.indexOf("Vanbelt: Bagus") > -1) rawBelt = "Bagus";
+                }
+                result[id] = {
+                    status: 'done',
+                    panel: getVal("Panel: "),
+                    getar: getVal("Getaran: "),
+                    sekitar: getVal("Kondisi Sekitar: "),
+                    pipa: getVal("Pipa Udara: ") !== "-" ? getVal("Pipa Udara: ") : getVal("Pipa: "),
+                    filter: rawFilter !== "-" ? rawFilter : "Bersih",
+                    oli: rawOli !== "-" ? rawOli : "Bagus",
+                    belt: rawBelt !== "-" ? rawBelt : "Bagus",
+                    ket: normalisasiKeterangan(getVal("Keterangan: ") !== "-" ? getVal("Keterangan: ") : getVal("Catatan: ")),
+                    fotoUrls: photosForPump
                 };
                 completedPumps.push(id);
             }
@@ -468,324 +1446,399 @@
             var avg = Math.floor(arrFotos.length / completedPumps.length);
             var remainder = arrFotos.length % completedPumps.length;
             var currentIndex = 0;
-            
             completedPumps.forEach(function(pumpId, idx) {
                 var takeCount = avg + (idx < remainder ? 1 : 0);
                 result[pumpId].fotoUrls = arrFotos.slice(currentIndex, currentIndex + takeCount);
                 currentIndex += takeCount;
             });
-            unmappedFotos = []; 
+            unmappedFotos = [];
         }
 
-        result.unmappedFotos = unmappedFotos; 
+        result.unmappedFotos = unmappedFotos;
         return result;
     }
 
-    window.addEventListener('online', cekKoneksi);
-    window.addEventListener('offline', cekKoneksi);
-    function padZero(num) { return (num < 10 ? '0' : '') + num; }
+    function muatKeFormEdit() {
+        var dataBulan = (simDatabase[selectedYear] && simDatabase[selectedYear][selectedMonthIdx]) ? simDatabase[selectedYear][selectedMonthIdx] : null;
+        if (!dataBulan) return;
+
+        isEditMode = true;
+        document.getElementById('editModeLabel').innerText = monthNames[selectedMonthIdx] + ' ' + selectedYear;
+        document.getElementById('editModeBanner').classList.add('show');
+        document.getElementById('btnSubmit').innerText = '💾 Simpan Perubahan Data (' + monthNames[selectedMonthIdx] + ' ' + selectedYear + ')';
+
+        if (dataBulan.meta) {
+            if (dataBulan.meta.petugas && dataBulan.meta.petugas !== '-') document.getElementById('petugas').value = dataBulan.meta.petugas;
+            var tglAman = formatTanggalAman(dataBulan.meta.tanggal, '');
+            if (tglAman && /^\d{4}-\d{2}-\d{2}$/.test(tglAman)) document.getElementById('tanggal').value = tglAman;
+            if (dataBulan.meta.jam) document.getElementById('jam').value = dataBulan.meta.jam;
+        }
+
+        ['bb_p1', 'bb_p2', 'bl_p1', 'bl_p2'].forEach(function(id) {
+            var p = dataBulan[id];
+            if (!p || p.status !== 'done') return;
+            document.getElementById(id + '_panel').value = p.panel || 'Auto';
+            document.getElementById(id + '_getaran').value = p.getar || 'Normal';
+            document.getElementById(id + '_bersih').value = p.sekitar || 'Bersih';
+            document.getElementById(id + '_pipa').value = p.pipa || 'Aman';
+            document.getElementById(id + '_filter').value = p.filter || 'Bersih';
+            document.getElementById(id + '_oli').value = p.oli || 'Bagus';
+            document.getElementById(id + '_belt').value = p.belt || 'Bagus';
+            document.getElementById(id + '_ket').value = hasCustomNote(p.ket) ? p.ket : '';
+            checkPumpAbnormal(id);
+        });
+
+        refreshAllPmAlerts();
+        document.getElementById('topFormSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function batalModeEdit() {
+        isEditMode = false;
+        document.getElementById('editModeBanner').classList.remove('show');
+        document.getElementById('btnSubmit').innerText = '🚀 Simpan Data Pengecekan Bulanan';
+        document.getElementById('formBlower').reset();
+        bersihkanSemuaFoto();
+        setWaktuSekarang();
+        ['bb_p1', 'bb_p2', 'bl_p1', 'bl_p2'].forEach(function(id) { checkPumpAbnormal(id); });
+        refreshAllPmAlerts();
+    }
 
     function initApp() {
-        document.getElementById('tahunPengecekan').value = curYear.toString();
-        document.getElementById('bulanPengecekan').value = curMonth.toString();
-        
-        var yyyy = d.getFullYear();
-        var mm = padZero(d.getMonth() + 1);
-        var dd = padZero(d.getDate());
-        document.getElementById('tanggal').value = yyyy + '-' + mm + '-' + dd;
-        document.getElementById('jam').value = padZero(d.getHours()) + ':' + padZero(d.getMinutes());
-        
+        selectedYear = curYear.toString();
+        selectedMonthIdx = curMonth;
+        document.getElementById('tahunPengecekan').value = selectedYear;
+        document.getElementById('codeGsPreview').value = DEFAULT_CODE_GS;
+        document.getElementById('inputScriptUrl').value = SCRIPT_URL;
+        setWaktuSekarang();
+        terapkanLabelPmKeUI();
         sinkronisasiDataTahun();
-        if(cekKoneksi()) {
-            muatDataDariSheet(); 
-        }
+        muatDataDariSheet();
+    }
+
+    function ubahTahunDariRekap(tahunBaru) {
+        selectedYear = tahunBaru;
+        document.getElementById('unfilledAlertBox').classList.remove('show');
+        sinkronisasiDataTahun();
     }
 
     function sinkronisasiDataTahun() {
-        var selectTahun = document.getElementById('tahunPengecekan');
-        var selectBulan = document.getElementById('bulanPengecekan');
-        
-        var thnPilih = selectTahun.value;
-        var blnPilih = parseInt(selectBulan.value);
-        var namabln = selectBulan.options[selectBulan.selectedIndex].text;
-
-        document.getElementById('btnTahunPdf').innerText = thnPilih;
+        var thnPilih = selectedYear;
+        var blnPilih = parseInt(selectedMonthIdx, 10);
+        var namabln = monthNames[blnPilih];
+        document.getElementById('tahunPengecekan').value = thnPilih;
+        document.getElementById('labelTahunRekap').innerText = thnPilih;
         document.getElementById('labelBulanRiwayat').innerText = namabln + " " + thnPilih;
-        document.getElementById('labelBulanPdfTeks').innerText = thnPilih;
-        
+
+        renderRekap1Tahun(thnPilih, blnPilih);
         cekStatusBulanPilihan(thnPilih, blnPilih, namabln);
+        refreshAllPmAlerts();
         renderRiwayatBulanan(thnPilih, blnPilih);
-        generateTabelPDF(thnPilih, blnPilih);
+        generatePdfKartuRiwayatTerpisah(thnPilih, blnPilih, namabln);
+    }
+
+    function renderRekap1Tahun(tahun, bulanAktifIdx) {
+        var dataTahun = simDatabase[tahun] || {};
+        var pumpIds = ['bb_p1', 'bb_p2', 'bl_p1', 'bl_p2'];
+        var totalTuntasBulan = 0;
+        var gridHtml = '';
+
+        for (var m = 0; m < 12; m++) {
+            var dataBulan = dataTahun[m] || {};
+            var doneCount = pumpIds.filter(function(id) { return dataBulan[id] && dataBulan[id].status === 'done'; }).length;
+            if (doneCount === 4) totalTuntasBulan++;
+
+            var isTerlewat = (parseInt(tahun, 10) < curYear) || (parseInt(tahun, 10) === curYear && m < curMonth);
+            var statusClass = doneCount === 4 ? 'done' : (doneCount > 0 ? 'partial' : (isTerlewat ? 'missed' : 'pending'));
+            var statusLabel = doneCount === 4 ? '✅ Sudah Dicek' : (doneCount > 0 ? '⚠️ Sebagian' : (isTerlewat ? '❌ Belum Dicek' : '⏳ Belum Dicek'));
+            var subLabel = doneCount > 0 ? doneCount + '/4 Unit' : (isTerlewat ? 'Terlewat' : 'Klik isi');
+            var activeClass = (m === bulanAktifIdx) ? ' active-selected' : '';
+
+            gridHtml += '<div class="month-tile ' + statusClass + activeClass + '" onclick="handleKlikBulan1Tahun(\'' + tahun + '\', ' + m + ', ' + doneCount + ')">' +
+                '<div class="month-tile-name">' + monthNames[m] + '</div>' +
+                '<div class="month-tile-status">' + statusLabel + '</div>' +
+                '<div class="month-tile-sub">' + subLabel + '</div></div>';
+        }
+        document.getElementById('yearlySummaryCount').innerText = totalTuntasBulan + '/12 Bulan Tuntas';
+        document.getElementById('gridRekap1Tahun').innerHTML = gridHtml;
+    }
+
+    function handleKlikBulan1Tahun(tahun, bulanIdx, doneCount) {
+        var namaBulan = monthNames[bulanIdx];
+        var alertBox = document.getElementById('unfilledAlertBox');
+        selectedYear = tahun;
+        selectedMonthIdx = bulanIdx;
+        sinkronisasiDataTahun();
+
+        if (doneCount > 0) {
+            alertBox.classList.remove('show');
+            document.getElementById('detailRiwayatSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            alertBox.innerHTML = '⚠️ <b>Pengecekan Bulan ' + namaBulan + ' ' + tahun + ' Belum Dilakukan!</b><br>' +
+                '<button type="button" class="btn-go-fill" onclick="arahkanIsiFormBulan(\'' + tahun + '\', ' + bulanIdx + ')">✍️ Isi Form ' + namaBulan + ' ' + tahun + '</button>';
+            alertBox.classList.add('show');
+            arahkanIsiFormBulan(tahun, bulanIdx);
+        }
+    }
+
+    function arahkanIsiFormBulan(tahun, bulanIdx) {
+        var defaultDay = (parseInt(tahun, 10) === curYear && bulanIdx === curMonth) ? padZero(d.getDate()) : '01';
+        document.getElementById('tanggal').value = tahun + '-' + padZero(bulanIdx + 1) + '-' + defaultDay;
+        refreshAllPmAlerts();
+        document.getElementById('topFormSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function getSaranUnit(pumpId, tahun, bulanIndex, dData) {
+        var yr = parseInt(tahun, 10);
+        var items = [];
+        var urgent = false;
+        var hasNote = hasCustomNote(dData.ket);
+
+        if (dData.filter === 'Kotor') { items.push('WAJIB ganti Filter (Kotor)'); urgent = true; }
+        else if (dData.filter !== 'Ganti Baru') {
+            var fHist = getLastReplacementDiff(pumpId, 'filter', yr, bulanIndex);
+            if (fHist.hasHistory && fHist.monthsElapsed >= pmConfig.filterMonths) items.push('saran ganti Filter (terakhir ' + fHist.lastLabel + ', siklus ' + pmConfig.filterMonths + ' bln)');
+        }
+
+        if (dData.oli === 'Kotor') { items.push('WAJIB ganti Oli (Kotor)'); urgent = true; }
+        else if (dData.oli !== 'Ganti Baru') {
+            var oHist = getLastReplacementDiff(pumpId, 'oli', yr, bulanIndex);
+            if (oHist.hasHistory && oHist.monthsElapsed >= pmConfig.oliMonths) items.push('saran ganti Oli (terakhir ' + oHist.lastLabel + ', siklus ' + pmConfig.oliMonths + ' bln)');
+        }
+
+        if (dData.belt === 'Rusak') { items.push('WAJIB ganti Vanbelt (Rusak)'); urgent = true; }
+        else if (dData.belt !== 'Ganti Baru') {
+            var bHist = getLastReplacementDiff(pumpId, 'belt', yr, bulanIndex);
+            if (bHist.hasHistory && bHist.monthsElapsed >= pmConfig.beltMonths) items.push('saran ganti Vanbelt (terakhir ' + bHist.lastLabel + ', siklus ' + pmConfig.beltMonths + ' bln)');
+        }
+
+        var statusText = items.length === 0
+            ? 'Pengecekan sesuai dengan ketentuan. Part aman / tidak ada temuan kerusakan.'
+            : items.join('; ') + '.';
+
+        var boxClass = urgent ? 'urgent' : (hasNote ? 'has-note' : (items.length > 0 ? 'warn' : ''));
+        var badgeClass = urgent ? 'badge-urgent' : (hasNote ? 'badge-catatan' : 'badge-tuntas');
+        var badgeLabel = urgent ? 'Perlu Tindakan' : (hasNote ? 'Ada Catatan' : 'Tuntas');
+
+        return {
+            text: statusText,
+            urgent: urgent,
+            hasNote: hasNote,
+            noteText: normalisasiKeterangan(dData.ket),
+            boxClass: boxClass,
+            badgeClass: badgeClass,
+            badgeLabel: badgeLabel
+        };
+    }
+
+    function cetakPdfPotret() {
+        generatePdfKartuRiwayatTerpisah(selectedYear, parseInt(selectedMonthIdx, 10), monthNames[parseInt(selectedMonthIdx, 10)]);
+        window.print();
+    }
+
+    function buildPdfKartuTabel(pumpId, displayName, tahun, bulanIndex, dataBulan) {
+        var dData = (dataBulan[pumpId] && dataBulan[pumpId].status === 'done') ? dataBulan[pumpId] : null;
+        if (!dData) {
+            return '<div class="pdf-card-table"><div class="pdf-card-head" style="border-bottom:none;margin:0;padding:0;"><div class="pdf-card-title" style="color:#94a3b8;">🔧 ' + displayName + '</div><div class="pdf-badge-belum">Belum Cek</div></div></div>';
+        }
+
+        var badClass = function(val, okArr) { return okArr.indexOf(val) > -1 ? '' : ' bad'; };
+        var saran = getSaranUnit(pumpId, tahun, bulanIndex, dData);
+
+        var rowsHtml =
+            '<tr><td class="item-col">1. Panel</td><td class="acuan-col">Auto</td><td class="hasil-col' + badClass(dData.panel, ['Auto']) + '">' + dData.panel + '</td></tr>' +
+            '<tr><td class="item-col">2. Getaran</td><td class="acuan-col">Normal</td><td class="hasil-col' + badClass(dData.getar, ['Normal']) + '">' + dData.getar + '</td></tr>' +
+            '<tr><td class="item-col">3. Kondisi Sekitar</td><td class="acuan-col">Bersih</td><td class="hasil-col' + badClass(dData.sekitar, ['Bersih']) + '">' + dData.sekitar + '</td></tr>' +
+            '<tr><td class="item-col">4. Pipa Udara</td><td class="acuan-col">Aman</td><td class="hasil-col' + badClass(dData.pipa, ['Aman']) + '">' + dData.pipa + '</td></tr>' +
+            '<tr><td class="item-col">5. Filter</td><td class="acuan-col">Bersih (Ganti per ' + pmConfig.filterMonths + ' Bln)</td><td class="hasil-col' + badClass(dData.filter, ['Bersih', 'Ganti Baru']) + '">' + dData.filter + '</td></tr>' +
+            '<tr><td class="item-col">6. Oli</td><td class="acuan-col">Bagus / Cukup (Ganti per ' + pmConfig.oliMonths + ' Bln)</td><td class="hasil-col' + badClass(dData.oli, ['Bagus', 'Cukup', 'Ganti Baru']) + '">' + dData.oli + '</td></tr>' +
+            '<tr><td class="item-col">7. Vanbelt</td><td class="acuan-col">Bagus (Ganti per ' + pmConfig.beltMonths + ' Bln)</td><td class="hasil-col' + badClass(dData.belt, ['Bagus', 'Ganti Baru']) + '">' + dData.belt + '</td></tr>';
+
+        var pdfBadgeCls = saran.urgent ? 'pdf-badge-urgent' : (saran.hasNote ? 'pdf-badge-catatan' : 'pdf-badge-tuntas');
+        var noteHtml = saran.hasNote
+            ? '<div class="pdf-note-line"><b>📝 Catatan:</b> ' + saran.noteText + '</div>'
+            : '';
+
+        var fotoHtml = (dData.fotoUrls && dData.fotoUrls.length > 0)
+            ? '<div class="pdf-foto-section">' +
+                '<div class="pdf-foto-label">📸 Bukti Foto Pengecekan:</div>' +
+                '<div class="pdf-foto-row">' + dData.fotoUrls.slice(0, 4).map(function(u) { return generateDriveImageHtml(u, 'pdf-foto-thumb'); }).join('') + '</div>' +
+              '</div>'
+            : '<div class="pdf-no-foto">📸 Bukti Foto Pengecekan: Tidak ada foto</div>';
+
+        return '<div class="pdf-card-table">' +
+            '<div class="pdf-card-head"><div class="pdf-card-title">🔧 ' + displayName + '</div><div class="' + pdfBadgeCls + '">' + saran.badgeLabel + '</div></div>' +
+            '<table class="pdf-table"><thead><tr><th>Item Pemeriksaan</th><th>Standar</th><th>Hasil Aktual</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+            '<div class="pdf-status-box ' + saran.boxClass + '"><div><b>Status:</b> ' + saran.text + '</div>' + noteHtml + '</div>' +
+            fotoHtml +
+        '</div>';
+    }
+
+    function generatePdfKartuRiwayatTerpisah(tahun, bulanIndex, namaBulan) {
+        var dataBulan = (simDatabase[tahun] && simDatabase[tahun][bulanIndex]) ? simDatabase[tahun][bulanIndex] : {};
+        var meta = dataBulan.meta || {};
+        var petugasNama = (meta.petugas && meta.petugas !== '-') ? meta.petugas : (document.getElementById('petugas').value.trim() || '-');
+        var tanggalCek = formatTanggalAman(meta.tanggal, namaBulan + ' ' + tahun);
+        var jamStr = meta.jam ? (' • ' + meta.jam + ' WIB') : '';
+        var totalDone = ['bb_p1', 'bb_p2', 'bl_p1', 'bl_p2'].filter(function(id) { return dataBulan[id] && dataBulan[id].status === 'done'; }).length;
+
+        document.getElementById('printArea').innerHTML =
+            '<div class="pdf-riwayat-page">' +
+                '<div class="pdf-kop-center">' +
+                    '<div class="pdf-kop-instansi">Instalasi Pemeliharaan Sarana Rumah Sakit (UPSRS)</div>' +
+                    '<div class="pdf-kop-judul">Laporan Pengecekan Blower IPAL</div>' +
+                    '<div class="pdf-kop-sub">RS Hermina Solo • Gedung Lama • Periode ' + namaBulan + ' ' + tahun + '</div>' +
+                '</div>' +
+                '<div class="pdf-meta-bar">' +
+                    '<div><b>Periode:</b> ' + namaBulan + ' ' + tahun + ' &nbsp;|&nbsp; <b>Tanggal & Jam:</b> ' + tanggalCek + jamStr + '</div>' +
+                    '<div><b>Petugas:</b> ' + petugasNama + ' &nbsp;|&nbsp; <b>Status:</b> ' + totalDone + '/4 Unit Tuntas</div>' +
+                '</div>' +
+                '<div class="pdf-group-box">' +
+                    '<div class="pdf-group-heading"><span>A. BLOWER BARU</span><span class="pdf-group-badge">Pompa 1 & Pompa 2</span></div>' +
+                    '<div class="pdf-grid-2">' +
+                        buildPdfKartuTabel('bb_p1', 'Blower Baru (P1 - Selatan)', tahun, bulanIndex, dataBulan) +
+                        buildPdfKartuTabel('bb_p2', 'Blower Baru (P2 - Utara)', tahun, bulanIndex, dataBulan) +
+                    '</div>' +
+                '</div>' +
+                '<div class="pdf-group-box">' +
+                    '<div class="pdf-group-heading"><span>B. BLOWER LAMA</span><span class="pdf-group-badge">Pompa 1 & Pompa 2</span></div>' +
+                    '<div class="pdf-grid-2">' +
+                        buildPdfKartuTabel('bl_p1', 'Blower Lama (P1 - Selatan)', tahun, bulanIndex, dataBulan) +
+                        buildPdfKartuTabel('bl_p2', 'Blower Lama (P2 - Utara)', tahun, bulanIndex, dataBulan) +
+                    '</div>' +
+                '</div>' +
+                '<div class="pdf-pm-ketentuan-box">' +
+                    '<div class="pdf-pm-ketentuan-title">🛠️ Catatan Saran Siklus Preventive Maintenance (PM)</div>' +
+                    '<div class="pdf-pm-rules-grid">' +
+                        '<div class="pdf-pm-rule-card"><strong>1. Filter (Ganti per ' + pmConfig.filterMonths + ' Bulan)</strong>Sifatnya opsional/saran rutin. Jika kotor atau tersumbat, wajib segera diganti.</div>' +
+                        '<div class="pdf-pm-rule-card"><strong>2. Oli (Ganti per ' + pmConfig.oliMonths + ' Bulan)</strong>Sifatnya opsional/saran rutin. Jika gelap/keruh/kurang, wajib segera diganti.</div>' +
+                        '<div class="pdf-pm-rule-card"><strong>3. Vanbelt (Ganti per ' + pmConfig.beltMonths + ' Bulan)</strong>Sifatnya opsional/saran rutin. Jika retak, getas, atau rusak, wajib segera diganti.</div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
     }
 
     function renderRiwayatBulanan(tahun, bulanIndex) {
-        var pumps = [ 
-            { id: 'bb_p1', name: 'Blower Baru (P1 - Selatan)' }, 
-            { id: 'bb_p2', name: 'Blower Baru (P2 - Utara)' }, 
-            { id: 'bl_p1', name: 'Blower Lama (P1 - Selatan)' }, 
-            { id: 'bl_p2', name: 'Blower Lama (P2 - Utara)' } 
+        var pumps = [
+            { id: 'bb_p1', name: 'Blower Baru (P1 - Selatan)' },
+            { id: 'bb_p2', name: 'Blower Baru (P2 - Utara)' },
+            { id: 'bl_p1', name: 'Blower Lama (P1 - Selatan)' },
+            { id: 'bl_p2', name: 'Blower Lama (P2 - Utara)' }
         ];
         var dataBulanIni = (simDatabase[tahun] && simDatabase[tahun][bulanIndex]) ? simDatabase[tahun][bulanIndex] : {};
+        var meta = dataBulanIni.meta || {};
+        var petugasNama = (meta.petugas && meta.petugas !== '-') ? meta.petugas : '-';
+        var tanggalCek = formatTanggalAman(meta.tanggal, monthNames[bulanIndex] + ' ' + tahun);
+        var jamDisplay = meta.jam ? (' • 🕐 ' + meta.jam + ' WIB') : '';
+
+        var anyDone = pumps.some(function(p) { return dataBulanIni[p.id] && dataBulanIni[p.id].status === 'done'; });
+        document.getElementById('btnEditBulanIni').style.display = anyDone ? 'inline-block' : 'none';
+
         var html = '';
-        
         pumps.forEach(function(p) {
-            var dData = dataBulanIni[p.id] || { status: 'wait', detail: '', fotoUrls: [] };
-            var isDone = dData.status === 'done';
-            
-            if (isDone) {
-                var paramTeknis = '[Data Pengecekan] Panel: <b>' + dData.panel + '</b>, Getaran: <b>' + dData.getar + '</b>, Filter: <b>' + dData.filter + '</b>, Oli: <b>' + dData.oli + '</b>, Pipa: <b>' + dData.pipa + '</b>, Kondisi Sekitar: <b>' + dData.sekitar + '</b>, Press: <b>' + dData.press + ' Bar</b>';
-                var tindakanPM = dData.pm !== '-' ? dData.pm : 'Pengecekan rutin bulanan tanpa pergantian part';
-                var catatan = dData.ket !== '-' ? dData.ket : '-';
-                
+            var dData = dataBulanIni[p.id] || { status: 'wait', fotoUrls: [] };
+            if (dData.status === 'done') {
+                var saran = getSaranUnit(p.id, tahun, bulanIndex, dData);
+                var badClass = function(val, okArr) { return okArr.indexOf(val) > -1 ? '' : ' bad'; };
+
+                var rowsHtml =
+                    '<tr><td class="item-col">1. Panel</td><td class="acuan-col">Auto</td><td class="hasil-col' + badClass(dData.panel, ['Auto']) + '">' + dData.panel + '</td></tr>' +
+                    '<tr><td class="item-col">2. Getaran</td><td class="acuan-col">Normal</td><td class="hasil-col' + badClass(dData.getar, ['Normal']) + '">' + dData.getar + '</td></tr>' +
+                    '<tr><td class="item-col">3. Kondisi Sekitar</td><td class="acuan-col">Bersih</td><td class="hasil-col' + badClass(dData.sekitar, ['Bersih']) + '">' + dData.sekitar + '</td></tr>' +
+                    '<tr><td class="item-col">4. Pipa Udara</td><td class="acuan-col">Aman</td><td class="hasil-col' + badClass(dData.pipa, ['Aman']) + '">' + dData.pipa + '</td></tr>' +
+                    '<tr><td class="item-col">5. Filter</td><td class="acuan-col">Bersih (Ganti per ' + pmConfig.filterMonths + ' Bln)</td><td class="hasil-col' + badClass(dData.filter, ['Bersih', 'Ganti Baru']) + '">' + dData.filter + '</td></tr>' +
+                    '<tr><td class="item-col">6. Oli</td><td class="acuan-col">Bagus / Cukup (Ganti per ' + pmConfig.oliMonths + ' Bln)</td><td class="hasil-col' + badClass(dData.oli, ['Bagus', 'Cukup', 'Ganti Baru']) + '">' + dData.oli + '</td></tr>' +
+                    '<tr><td class="item-col">7. Vanbelt</td><td class="acuan-col">Bagus (Ganti per ' + pmConfig.beltMonths + ' Bln)</td><td class="hasil-col' + badClass(dData.belt, ['Bagus', 'Ganti Baru']) + '">' + dData.belt + '</td></tr>';
+
+                var noteLineHtml = saran.hasNote
+                    ? '<div class="status-note-line"><b>📝 Catatan Teknisi:</b> ' + saran.noteText + '</div>'
+                    : '';
+
                 var fotoHtml = '';
                 if (dData.fotoUrls && dData.fotoUrls.length > 0) {
-                    fotoHtml += '<div class="foto-title">📸 Dokumentasi Foto:</div><div class="log-photos">';
-                    dData.fotoUrls.forEach(function(url) {
-                        fotoHtml += generateDriveImageHtml(url, 'log-photo-thumb');
-                    });
-                    fotoHtml += '</div>';
+                    fotoHtml = '<div class="riwayat-photo-grid">' + dData.fotoUrls.map(generateDrivePhotoCardHtml).join('') + '</div>';
                 }
 
                 html += '<div class="card-riwayat">' +
-                            '<div class="card-riwayat-header">' +
-                                '<div class="card-riwayat-title">🔧 ' + p.name + '</div>' +
-                                '<div class="badge-tuntas">Tuntas</div>' +
-                            '</div>' +
-                            
-                            '<div class="section-riwayat">' +
-                                '<div class="section-riwayat-title"><div class="dot-blue"></div> Parameter Teknis Blower:</div>' +
-                                '<div class="section-riwayat-box">' + paramTeknis + '</div>' +
-                            '</div>' +
-                            
-                            '<div class="section-riwayat">' +
-                                '<div class="section-riwayat-title"><div class="dot-orange"></div> Preventif & Catatan:</div>' +
-                                '<div class="section-riwayat-box">' +
-                                    '[Tindakan PM] <b>' + tindakanPM + '</b>' +
-                                    '<div class="text-kendala">Kendala / Catatan: ' + catatan + '</div>' +
-                                '</div>' +
-                            '</div>' +
-                            
-                            fotoHtml +
-                        '</div>';
+                    '<div class="card-riwayat-header">' +
+                        '<div>' +
+                            '<div class="card-riwayat-title">🔧 ' + p.name + '</div>' +
+                            '<div class="card-riwayat-meta">📅 ' + tanggalCek + jamDisplay + ' • 👷 ' + petugasNama + '</div>' +
+                        '</div>' +
+                        '<div class="' + saran.badgeClass + '">' + saran.badgeLabel + '</div>' +
+                    '</div>' +
+                    '<table class="riwayat-table">' +
+                        '<thead><tr><th>Item Pemeriksaan</th><th>Standar</th><th>Hasil Aktual</th></tr></thead>' +
+                        '<tbody>' + rowsHtml + '</tbody>' +
+                    '</table>' +
+                    '<div class="riwayat-status-box ' + saran.boxClass + '">' +
+                        '<div><b>Status:</b> ' + saran.text + '</div>' +
+                        noteLineHtml +
+                    '</div>' +
+                    fotoHtml +
+                '</div>';
             } else {
-                html += '<div class="card-riwayat">' +
-                            '<div class="card-riwayat-header" style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">' +
-                                '<div class="card-riwayat-title" style="color:#94a3b8;">🔧 ' + p.name + '</div>' +
-                                '<div class="badge-belum">Belum Cek</div>' +
-                            '</div>' +
-                        '</div>';
+                html += '<div class="card-riwayat"><div class="card-riwayat-header" style="border-bottom:none;margin:0;padding:0;"><div class="card-riwayat-title" style="color:#94a3b8;">🔧 ' + p.name + '</div><div class="badge-belum">Belum Cek</div></div></div>';
             }
         });
 
         var unmappedFotos = dataBulanIni.unmappedFotos || [];
         if (unmappedFotos.length > 0) {
-            html += '<div class="card-riwayat" style="background: #fdf2f8; border-color: #fbcfe8;">' +
-                    '<div class="foto-title" style="color: #9d174d;">📸 Foto Lainnya (Belum Terklasifikasi)</div>' +
-                    '<div class="log-photos">';
-            unmappedFotos.forEach(function(url) {
-                html += generateDriveImageHtml(url, 'log-photo-thumb');
-            });
-            html += '</div></div>';
+            html += '<div class="card-riwayat" style="background:#fdf2f8; border-color:#fbcfe8;">' +
+                '<div style="font-size:12.5px; font-weight:700; color:#9d174d; margin-bottom:6px;">📸 Foto Dokumentasi Lainnya (' + unmappedFotos.length + ' Foto)</div>' +
+                '<div class="riwayat-photo-grid">' + unmappedFotos.map(generateDrivePhotoCardHtml).join('') + '</div>' +
+            '</div>';
         }
 
         document.getElementById('riwayatBulananContainer').innerHTML = html;
     }
 
-    function generateTabelPDF(tahun, bulanIndex) {
-        var dbTahun = simDatabase[tahun] || {};
-        var pumps = [
-            { title: "PEMANTAUAN POMPA BLOWER BARU", data: [ { id: 'bb_p1', label: 'POMPA 1 (SELATAN)' }, { id: 'bb_p2', label: 'POMPA 2 (UTARA)' } ]},
-            { title: "PEMANTAUAN POMPA BLOWER LAMA", data: [ { id: 'bl_p1', label: 'POMPA 1 (SELATAN)' }, { id: 'bl_p2', label: 'POMPA 2 (UTARA)' } ]}
-        ];
-
-        var html = '';
-
-        pumps.forEach(function(group, index) {
-            var divStyle = index > 0 ? ' style="page-break-before: always; break-before: page;"' : '';
-            
-            // KEPALA / JUDUL DITAMBAHKAN DI SETIAP HALAMAN TABEL
-            html += '<div' + divStyle + '>' +
-                    '<div class="pdf-title">Laporan Pengecekan Blower Bulanan</div>' +
-                    '<div class="pdf-subtitle">RS Hermina Solo - Tahun ' + tahun + '</div>' +
-                    '<table class="tbl-print">' +
-                    '<tr><th colspan="12" class="th-main">' + group.title + '</th></tr>' +
-                    '<tr><th rowspan="2" class="th-sub" style="width:25px;">#</th><th rowspan="2" class="th-sub" style="width:80px;">Bulan</th><th colspan="6" class="th-group">PARAMETER PENGECEKAN</th><th colspan="3" class="th-group">PREVENTIF MAINTENANCE</th><th rowspan="2" class="th-sub">Keterangan</th></tr>' +
-                    '<tr><th class="th-sub">Panel</th><th class="th-sub">Getaran</th><th class="th-sub">Filter</th><th class="th-sub">Level Oli</th><th class="th-sub">Pipa</th><th class="th-sub">Press(Bar)</th><th class="th-sub">Ganti Oli</th><th class="th-sub">Ganti Vanbelt</th><th class="th-sub">Ganti Filter</th></tr>';
-
-            group.data.forEach(function(p) {
-                html += '<tr><td rowspan="12" class="td-pump-name">' + p.label + '</td>';
-                for (var i = 0; i < 12; i++) {
-                    var dData = (dbTahun[i] && dbTahun[i][p.id] && dbTahun[i][p.id].status === 'done') ? dbTahun[i][p.id] : null;
-                    if (i > 0) html += '<tr>';
-                    var namaBln = monthNames[i];
-                    if (dData) {
-                        var isOli = (dData.pm.indexOf("Oli") !== -1 || dData.pm.indexOf("Semua") !== -1 || dData.pm.indexOf("Keduanya") !== -1) ? "✔️" : "";
-                        var isBelt = (dData.pm.indexOf("Vanbelt") !== -1 || dData.pm.indexOf("Semua") !== -1 || dData.pm.indexOf("Keduanya") !== -1) ? "✔️" : "";
-                        var isFilter = (dData.pm.indexOf("Filter") !== -1 || dData.pm.indexOf("Semua") !== -1) ? "✔️" : "";
-
-                        html += '<td style="text-align:left; font-weight:bold;">' + namaBln + ' ' + tahun + '</td>' +
-                                '<td>' + dData.panel + '</td><td>' + dData.getar + '</td><td>' + dData.filter + '</td>' +
-                                '<td>' + dData.oli + '</td><td>' + dData.pipa + '</td><td>' + dData.press + '</td>' +
-                                '<td class="td-check">' + isOli + '</td><td class="td-check">' + isBelt + '</td><td class="td-check">' + isFilter + '</td>' +
-                                '<td style="font-size:9px; text-align:left;">' + dData.ket + '</td>';
-                    } else {
-                        html += '<td style="text-align:left;">' + namaBln + ' ' + tahun + '</td>' +
-                                '<td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>' +
-                                '<td>-</td><td>-</td><td>-</td><td>-</td>';
-                    }
-                    html += '</tr>';
-                }
-            });
-            html += '</table></div>';
-        });
-
-        html += '<div class="lampiran-page">' +
-                '<div class="pdf-title">LAMPIRAN DOKUMENTASI FOTO TAHUN ' + tahun + '</div>' +
-                '<div class="pdf-subtitle">Klasifikasi Berdasarkan Grup & Bulan Pengecekan</div>';
-        
-        html += '<div class="two-col-layout">';
-
-        function generateKolomPDF(judulGrup, kelasWarna, arrPumps) {
-            var colHTML = '<div class="col-half">';
-            colHTML += '<div class="main-group-title ' + kelasWarna + '">' + judulGrup + '</div>';
-            var adaDataGrup = false;
-
-            for (var m = 0; m < 12; m++) {
-                var monthHTML = '<div class="month-section">';
-                monthHTML += '<div class="month-title">' + monthNames[m] + '</div>';
-                monthHTML += '<div class="grid-lampiran-small">';
-                var adaFotoDiBulanIni = false;
-
-                arrPumps.forEach(function(p) {
-                    if (dbTahun[m] && dbTahun[m][p.id] && dbTahun[m][p.id].fotoUrls && dbTahun[m][p.id].fotoUrls.length > 0) {
-                        adaFotoDiBulanIni = true;
-                        adaDataGrup = true;
-                        
-                        dbTahun[m][p.id].fotoUrls.forEach(function(imgUrl, idx) {
-                            var labelNomor = dbTahun[m][p.id].fotoUrls.length > 1 ? ' (' + (idx+1) + ')' : '';
-                            monthHTML += '<div class="item-lampiran-small">' +
-                                         '<h4>' + p.label + labelNomor + '</h4>' +
-                                         generateDriveImageHtml(imgUrl, '') +
-                                         '</div>';
-                        });
-                    }
-                });
-
-                monthHTML += '</div></div>';
-                if (adaFotoDiBulanIni) {
-                    colHTML += monthHTML;
-                }
-            }
-
-            if (!adaDataGrup) {
-                colHTML += '<div class="no-photo-msg">Belum ada foto yang terdokumentasi untuk grup ini di tahun ' + tahun + '.</div>';
-            }
-
-            colHTML += '</div>';
-            return colHTML;
-        }
-
-        var pumpsBaru = [ { id: 'bb_p1', label: 'Pompa 1 (Selatan)' }, { id: 'bb_p2', label: 'Pompa 2 (Utara)' } ];
-        var pumpsLama = [ { id: 'bl_p1', label: 'Pompa 1 (Selatan)' }, { id: 'bl_p2', label: 'Pompa 2 (Utara)' } ];
-
-        html += generateKolomPDF('🔵 BLOWER BARU', 'bg-baru', pumpsBaru);
-        html += generateKolomPDF('🟡 BLOWER LAMA', 'bg-lama', pumpsLama);
-
-        html += '</div>'; 
-
-        var unmappedHtml = '';
-        var adaFotoUnmapped = false;
-        for (var m = 0; m < 12; m++) {
-            if (dbTahun[m] && dbTahun[m].unmappedFotos && dbTahun[m].unmappedFotos.length > 0) {
-                adaFotoUnmapped = true;
-                dbTahun[m].unmappedFotos.forEach(function(imgUrl, idx) {
-                    unmappedHtml += '<div class="item-lampiran-small">' +
-                            '<h4>' + monthNames[m] + ' (' + (idx+1) + ')</h4>' +
-                            generateDriveImageHtml(imgUrl, '') +
-                            '</div>';
-                });
-            }
-        }
-        
-        if (adaFotoUnmapped) {
-            html += '<div style="margin-top:25px; page-break-inside: avoid;">';
-            html += '<div class="main-group-title" style="background:#fce7f3; color:#9d174d; border-color:#fbcfe8;">📸 FOTO GABUNGAN (BELUM TERKLASIFIKASI)</div>';
-            html += '<div class="grid-lampiran-small" style="justify-content: center;">' + unmappedHtml + '</div>';
-            html += '</div>';
-        }
-
-        html += '</div>'; 
-        document.getElementById('printArea').innerHTML = html;
-    }
-
     function cekStatusBulanPilihan(thnPilih, blnPilih, namabln) {
         var banner = document.getElementById('statusBulanBanner');
-        var isDone = (simDatabase[thnPilih] && simDatabase[thnPilih][blnPilih] && simDatabase[thnPilih][blnPilih]['bb_p1'] && simDatabase[thnPilih][blnPilih]['bb_p1'].status === 'done');
-        
-        if (isDone) {
+        var dataBulan = (simDatabase[thnPilih] && simDatabase[thnPilih][blnPilih]) ? simDatabase[thnPilih][blnPilih] : {};
+        var doneCount = ['bb_p1', 'bb_p2', 'bl_p1', 'bl_p2'].filter(function(id) { return dataBulan[id] && dataBulan[id].status === 'done'; }).length;
+
+        if (doneCount > 0) {
             banner.className = "status-bulan-ini sudah";
-            document.getElementById('bannerTitle').innerText = "✔️ Riwayat Pengecekan " + namabln + " " + thnPilih + " Selesai";
-            document.getElementById('bannerDesc').innerText = "Data Anda sudah aman dan tercatat di sistem.";
+            document.getElementById('bannerTitle').innerText = "✔️ Riwayat Pengecekan " + namabln + " " + thnPilih + " (" + doneCount + "/4 Unit Tuntas)";
+            document.getElementById('bannerDesc').innerText = "Data tersimpan aman di Google Sheets.";
             document.getElementById('bannerIcon').innerText = "✅";
         } else {
-            var isTerlewat = (parseInt(thnPilih) < curYear) || (parseInt(thnPilih) === curYear && blnPilih < curMonth);
-            if (isTerlewat) {
-                banner.className = "status-bulan-ini terlewat";
-                document.getElementById('bannerTitle').innerText = "⚠️ PERHATIAN: Riwayat Bulan " + namabln + " " + thnPilih + " Terlewat!";
-                document.getElementById('bannerDesc').innerText = "Tidak ada data pada sistem.";
-                document.getElementById('bannerIcon').innerText = "❌";
-            } else {
-                banner.className = "status-bulan-ini";
-                document.getElementById('bannerTitle').innerText = "📌 Riwayat " + namabln + " " + thnPilih + " Belum Dilakukan";
-                document.getElementById('bannerDesc').innerText = "Belum ada pencatatan di bulan ini.";
-                document.getElementById('bannerIcon').innerText = "⏳";
-            }
+            var isTerlewat = (parseInt(thnPilih, 10) < curYear) || (parseInt(thnPilih, 10) === curYear && blnPilih < curMonth);
+            banner.className = isTerlewat ? "status-bulan-ini terlewat" : "status-bulan-ini";
+            document.getElementById('bannerTitle').innerText = isTerlewat ? "⚠️ PERHATIAN: " + namabln + " " + thnPilih + " Terlewat!" : "📌 " + namabln + " " + thnPilih + " Belum Dilakukan";
+            document.getElementById('bannerDesc').innerText = isTerlewat ? "Tidak ada data pada Google Sheets." : "Belum ada pencatatan di bulan ini.";
+            document.getElementById('bannerIcon').innerText = isTerlewat ? "❌" : "⏳";
         }
     }
 
     function triggerCam(id) { document.getElementById('file_' + id + '_cam').click(); }
     function triggerGal(id) { document.getElementById('file_' + id + '_gal').click(); }
-    
-    function previewMultiple(input, id) { 
-        if (input.files && input.files.length > 0) { 
-            for (var i = 0; i < input.files.length; i++) {
-                storedFiles[id].push(input.files[i]);
-            }
+    function previewMultiple(input, id) {
+        if (input.files && input.files.length > 0) {
+            for (var i = 0; i < input.files.length; i++) storedFiles[id].push(input.files[i]);
             renderPreview(id);
-            input.value = ''; 
-        } 
+            input.value = '';
+        }
     }
-
     function renderPreview(id) {
         var container = document.getElementById('prev_' + id);
-        container.innerHTML = ''; 
-        
+        container.innerHTML = '';
         storedFiles[id].forEach(function(file, index) {
             var reader = new FileReader();
             reader.onload = function(e) {
                 var div = document.createElement('div');
                 div.className = 'preview-item';
-                div.innerHTML = '<button type="button" class="btn-del-foto" onclick="hapusFoto(\'' + id + '\', ' + index + ')" title="Hapus Foto">✖</button>' +
-                                '<img src="' + e.target.result + '">';
+                div.innerHTML = '<button type="button" class="btn-del-foto" onclick="hapusFoto(\'' + id + '\', ' + index + ')">✖</button><img src="' + e.target.result + '">';
                 container.appendChild(div);
             };
             reader.readAsDataURL(file);
         });
     }
-    
-    function hapusFoto(id, index) {
-        storedFiles[id].splice(index, 1); 
-        renderPreview(id); 
-    }
-
+    function hapusFoto(id, index) { storedFiles[id].splice(index, 1); renderPreview(id); }
     function bersihkanSemuaFoto() {
         storedFiles = { bb_p1: [], bb_p2: [], bl_p1: [], bl_p2: [] };
-        document.getElementById('prev_bb_p1').innerHTML = '';
-        document.getElementById('prev_bb_p2').innerHTML = '';
-        document.getElementById('prev_bl_p1').innerHTML = '';
-        document.getElementById('prev_bl_p2').innerHTML = '';
+        ['bb_p1', 'bb_p2', 'bl_p1', 'bl_p2'].forEach(function(id) { document.getElementById('prev_' + id).innerHTML = ''; });
     }
-    
     function getBase64(file) {
         return new Promise(function(resolve, reject) {
             if (!file) return resolve("");
@@ -796,40 +1849,33 @@
                 img.src = event.target.result;
                 img.onload = function() {
                     var canvas = document.createElement('canvas');
-                    var MAX_WIDTH = 800; 
+                    var MAX_WIDTH = 800;
                     var scaleSize = MAX_WIDTH / img.width;
                     canvas.width = MAX_WIDTH;
                     canvas.height = img.height * scaleSize;
-                    var ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    var dataUrl = canvas.toDataURL('image/jpeg', 0.6); 
-                    resolve(dataUrl); 
-                }
-                img.onerror = function(error) { reject(error); };
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.6));
+                };
+                img.onerror = reject;
             };
-            reader.onerror = function(error) { reject(error); };
+            reader.onerror = reject;
         });
     }
 
     document.getElementById('formBlower').addEventListener('submit', function(e) {
         e.preventDefault();
-        
-        if (!cekKoneksi()) {
-            alert("❌ SUBMIT DIBATALKAN: Pastikan SCRIPT_URL sudah terhubung dengan baik.");
-            return;
-        }
+        if (!cekKoneksi()) { alert("❌ Pastikan koneksi internet dan URL Web App aktif."); return; }
 
-        var btn = document.getElementById('btnSubmit'); 
-        btn.innerText = "⏳ Sedang Menyimpan Data & Foto..."; 
+        var btn = document.getElementById('btnSubmit');
+        btn.innerText = "⏳ Sedang Menyimpan ke Google Sheets...";
         btn.disabled = true;
-        
+
         var tanggal = document.getElementById('tanggal').value;
         var jam = document.getElementById('jam').value;
         var petugas = document.getElementById('petugas').value;
-
-        var dateInputObj = new Date(tanggal);
-        var tahunSubmit = dateInputObj.getFullYear().toString();
-        var bulanNameSubmit = monthNames[dateInputObj.getMonth()];
+        var dateParts = tanggal.split('-');
+        var tahunSubmit = dateParts[0];
+        var bulanNameSubmit = monthNames[parseInt(dateParts[1], 10) - 1];
 
         var pumps = [
             { id: 'bb_p1', name: 'Blower Baru - P1 (Selatan)' },
@@ -845,76 +1891,61 @@
         pumps.forEach(function(p) {
             var panel = document.getElementById(p.id + '_panel').value;
             var getaran = document.getElementById(p.id + '_getaran').value;
+            var sekitar = document.getElementById(p.id + '_bersih').value;
+            var pipa = document.getElementById(p.id + '_pipa').value;
             var filter = document.getElementById(p.id + '_filter').value;
             var oli = document.getElementById(p.id + '_oli').value;
-            var pipa = document.getElementById(p.id + '_pipa').value;
-            var sekitar = document.getElementById(p.id + '_bersih').value;
-            var press = document.getElementById(p.id + '_press').value || '0';
-            var pm = document.getElementById(p.id + '_pm').value;
-            var ket = document.getElementById(p.id + '_ket').value || '-';
+            var belt = document.getElementById(p.id + '_belt').value;
+            var ket = normalisasiKeterangan(document.getElementById(p.id + '_ket').value);
 
-            laporanGabungan += "[" + p.name + "]\n- Panel: " + panel + " | Getaran: " + getaran + " | Filter: " + filter + "\n- Oli: " + oli + " | Pipa: " + pipa + " | Kondisi Sekitar: " + sekitar + "\n- Press: " + press + " Bar | PM: " + pm + "\n- Catatan: " + ket + "\n\n";
+            laporanGabungan += "[" + p.name + "]\n- Panel: " + panel + " | Getaran: " + getaran + " | Kondisi Sekitar: " + sekitar + "\n- Pipa Udara: " + pipa + " | Filter: " + filter + " | Oli: " + oli + "\n- Vanbelt: " + belt + "\n- Keterangan: " + ket + "\n\n";
 
-            if (storedFiles[p.id] && storedFiles[p.id].length > 0) {
-                storedFiles[p.id].forEach(function(file, index) {
-                    var fileIndex = index + 1; 
-                    var promise = getBase64(file).then(function(base64Full) {
-                        fotosToUpload.push({
-                            label: p.name + " (Foto " + fileIndex + ")",
-                            filename: p.id + '_' + tanggal + '_f' + fileIndex + '.jpg',
-                            mimeType: 'image/jpeg',
-                            base64: base64Full.split(',')[1]
-                        });
+            (storedFiles[p.id] || []).forEach(function(file, index) {
+                var fileIndex = index + 1;
+                filePromises.push(getBase64(file).then(function(base64Full) {
+                    fotosToUpload.push({
+                        label: p.name + " (Foto " + fileIndex + ")",
+                        filename: p.id + '_' + tanggal + '_f' + fileIndex + '.jpg',
+                        mimeType: 'image/jpeg',
+                        base64: base64Full.split(',')[1]
                     });
-                    filePromises.push(promise);
-                });
-            }
+                }));
+            });
         });
 
         Promise.all(filePromises).then(function() {
-            var payload = {
-                tanggal: tanggal, jam: jam, petugas: petugas, tahun: tahunSubmit, bulanName: bulanNameSubmit,
-                laporan: laporanGabungan.trim(), fotos: fotosToUpload
-            };
-
             return fetch(SCRIPT_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(payload)
+                body: JSON.stringify({
+                    tanggal: tanggal, jam: jam, petugas: petugas,
+                    tahun: tahunSubmit, bulanName: bulanNameSubmit,
+                    laporan: laporanGabungan.trim(), fotos: fotosToUpload
+                })
             });
         })
-        .then(function(response) { return response.json(); })
+        .then(function(r) { return r.json(); })
         .then(function(result) {
             if (result.status === 'success') {
-                alert('✅ Berhasil! Data Pengecekan Bulanan & Link Foto tersimpan di Sheet.');
-                document.getElementById('formBlower').reset(); 
-                bersihkanSemuaFoto(); 
-                
-                var yyyy = d.getFullYear();
-                var mm = padZero(d.getMonth() + 1);
-                var dd = padZero(d.getDate());
-                document.getElementById('tanggal').value = yyyy + '-' + mm + '-' + dd;
-                
+                alert('✅ ' + (result.message || 'Data tersimpan di Google Sheets!'));
+                batalModeEdit();
                 muatDataDariSheet();
             } else {
                 alert('❌ Gagal: ' + (result.message || 'Server error.'));
             }
         })
-        .catch(function(error) {
-            alert('❌ Terjadi kesalahan pengiriman. Mungkin koneksi terputus.'); 
-            console.error(error);
+        .catch(function(err) {
+            alert('❌ Terjadi kesalahan pengiriman.');
+            console.error(err);
         })
         .finally(function() {
-            btn.innerText = "🚀 Simpan Data Pengecekan Bulanan"; 
             btn.disabled = false;
+            btn.innerText = isEditMode ? ('💾 Simpan Perubahan Data (' + monthNames[selectedMonthIdx] + ' ' + selectedYear + ')') : '🚀 Simpan Data Pengecekan Bulanan';
         });
     });
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initApp);
-    } else {
-        initApp();
-    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+    else initApp();
 </script>
 </body>
 </html>
